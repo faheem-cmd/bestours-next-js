@@ -1,9 +1,26 @@
+const withTM = require("next-transpile-modules")(["framer-motion"]);
 const withReactSvg = require("next-react-svg");
 const path = require("path");
 
-module.exports = withReactSvg({
-  include: path.resolve(__dirname, "src/components/assets"),
+const baseConfig = {
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
+    ],
+  },
   webpack(config, options) {
     return config;
   },
+};
+
+const svgConfig = withReactSvg({
+  include: path.resolve(__dirname, "src/components/assets"),
+});
+
+module.exports = withTM({
+  ...baseConfig,
+  ...svgConfig,
 });

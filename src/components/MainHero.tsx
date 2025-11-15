@@ -1,44 +1,149 @@
-import React from "react";
+"use client";
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export const MainHero = () => {
+  const backgroundImages = [
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2070&q=80",
+    "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=2070&q=80",
+    "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=2070&q=80",
+  ];
+
+  const sideImages = [
+    "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=2070&q=80",
+    "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=2070&q=80",
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2070&q=80",
+  ];
+
+  const [bgIndex, setBgIndex] = useState(0);
+  const [sideIndex, setSideIndex] = useState(0);
+
+  // Auto-slide every 3.5 seconds
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setBgIndex((prev) => (prev + 1) % backgroundImages.length);
+      setSideIndex((prev) => (prev + 1) % sideImages.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="py-20" style={{ backgroundColor: "#FFF7F5" }}>
-      <div className="flex justify-between items-center px-5 md:px-20">
-        <div className="w-full lg:w-2/5">
-          <h1 className="text-6xl font-bold">
-            Let’s make your best trip ever!
-          </h1>
-          <div className="bg-white shadow-sm p-5 mt-5 rounded-lg">
-            <input
-              type="text"
-              className="bg-gray-200 text-gray-700 py-3 px-3 w-full rounded focus:outline-none"
-              placeholder="Search your destination"
-            />
-            <div className="flex my-4">
-              <label htmlFor="" className="mr-5 text-gray-600">
-                #beach
-              </label>
-              <label htmlFor="" className="mr-5 text-gray-600">
-                #mountain
-              </label>
-              <label htmlFor="" className="mr-5 text-gray-600">
-                #climb
-              </label>
-              <label htmlFor="" className="mr-5 text-gray-600">
-                #dive
-              </label>
-            </div>
-          </div>
-        </div>
-        <div className="w-2/5 hidden lg:block">
-          <img
-            src="/assets/image-header.png"
-            alt=""
-            className="block w-full right-0 object-cover"
-            style={{ borderRadius: "0px 0px 0px 7rem" }}
+    <section className="relative flex items-center justify-center min-h-[90vh] bg-center bg-cover overflow-hidden">
+      {/* Crossfade Background */}
+      <div className="absolute inset-0">
+        <AnimatePresence mode="popLayout">
+          <motion.div
+            key={backgroundImages[bgIndex]}
+            className="absolute inset-0 bg-center"
+            style={{
+              backgroundImage: `url(${backgroundImages[bgIndex]})`,
+              backgroundColor: "rgba(0,0,0,0.2)",
+              backgroundSize: "cover",
+              backgroundBlendMode: "multiply", // or 'overlay'
+              opacity: 1,
+              top: "8%",
+            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.2, ease: "easeInOut" }}
           />
-        </div>
+        </AnimatePresence>
       </div>
-    </div>
+
+      {/* Darker Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/70 to-black/40" />
+
+      {/* Floating Lights */}
+      <motion.div
+        className="absolute top-16 left-16 w-24 h-24 bg-cyan-400/20 blur-3xl rounded-full"
+        animate={{ y: [0, 30, 0], opacity: [0.7, 1, 0.7] }}
+        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute bottom-10 right-10 w-32 h-32 bg-blue-400/20 blur-3xl rounded-full"
+        animate={{ y: [0, -30, 0], opacity: [0.8, 1, 0.8] }}
+        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+      />
+
+      {/* Content */}
+      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between w-full px-6 md:px-20 py-20 gap-10">
+        {/* Left Text */}
+        <motion.div
+          className="text-white w-full lg:w-1/2"
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1 }}
+        >
+          <h1 className="text-5xl md:text-7xl font-extrabold leading-tight drop-shadow-lg">
+            Your Journey <br />
+            <span className="text-cyan-300">Begins Here</span>
+          </h1>
+
+          <p className="mt-4 text-lg md:text-xl text-gray-200 max-w-lg">
+            Discover breathtaking destinations and plan your next adventure with
+            ease.
+          </p>
+
+          {/* Search Box */}
+          <motion.div
+            className="mt-8"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.4, duration: 0.6 }}
+          >
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="border-2 border-cyan-600 text-cyan-700 font-semibold text-lg px-6 py-3 rounded-xl transition-all duration-300"
+            >
+              Book Now
+            </motion.button>
+          </motion.div>
+
+          {/* Travel Tags */}
+          <div className="flex flex-wrap gap-3 mt-5">
+            {[
+              "🏝️ Beach Escapes",
+              "🏔️ Mountain Hikes",
+              "🏙️ City Lights",
+              "🌊 Dive Spots",
+            ].map((tag, i) => (
+              <motion.span
+                key={i}
+                className="px-4 py-2 text-sm bg-cyan-100/90 text-cyan-700 rounded-full cursor-pointer hover:bg-cyan-200 shadow-sm"
+                whileHover={{ scale: 1.1 }}
+              >
+                {tag}
+              </motion.span>
+            ))}
+          </div>
+        </motion.div>
+
+        {/* Right Image Crossfade */}
+        <motion.div
+          className="hidden lg:flex w-full lg:w-1/2 relative rounded-[3rem] overflow-hidden shadow-2xl"
+          initial={{ opacity: 0, x: 60 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 1 }}
+        >
+          <div className="w-full h-[420px] relative">
+            <AnimatePresence mode="popLayout">
+              <motion.img
+                key={sideImages[sideIndex]}
+                src={sideImages[sideIndex]}
+                alt="Travel"
+                className="absolute inset-0 w-full h-full object-cover rounded-[3rem]"
+                initial={{ opacity: 0, scale: 1.05 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.05 }}
+                transition={{ duration: 1.2, ease: "easeInOut" }}
+              />
+            </AnimatePresence>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent rounded-[3rem]" />
+          </div>
+        </motion.div>
+      </div>
+    </section>
   );
 };
