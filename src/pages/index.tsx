@@ -18,6 +18,7 @@ import {
   DOMESTIC_PACKAGES,
   INTERNATIONAL_PACKAGES,
 } from "../components/constants";
+import { APIProvider } from "../api/APIProvider";
 
 const DEFAULT_SEO = {
   title: "Travel Site (Apsyadira)",
@@ -82,7 +83,12 @@ export default function Home() {
             you'll get the most out of your travel plans.
           </p>
           <HeroSection />
-
+          <TourismCard
+            title="Tropical Paradise"
+            description="Escape to turquoise waters and golden sands with this luxury getaway."
+            imageUrl="https://images.unsplash.com/photo-1520520731457-9283dd14aa66?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+            buttonText="Book Now"
+          />
           <Destination
             packageName={"INTERNATIONAL PACKAGES"}
             data={INTERNATIONAL_PACKAGES}
@@ -98,13 +104,6 @@ export default function Home() {
             </button>
           </div>
         </div>
-
-        <TourismCard
-          title="Tropical Paradise"
-          description="Escape to turquoise waters and golden sands with this luxury getaway."
-          imageUrl="https://images.unsplash.com/photo-1520520731457-9283dd14aa66?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
-          buttonText="Book Now"
-        />
 
         <div className="px-5 md:px-20 py-10">
           <div className="container mx-auto text-center w-full lg:w-2/5">

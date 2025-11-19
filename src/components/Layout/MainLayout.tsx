@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiPhoneCall, FiLogIn, FiMail } from "react-icons/fi";
-
+import toast from "react-hot-toast";
 import { FaPlaneDeparture } from "react-icons/fa";
 import card3 from "../Layout/card3.png";
 import {
@@ -15,6 +15,9 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import Image from "next/image";
+import { useSignInWithEmail } from "../../api";
+
+import { usePackageData, useUserData } from "../../store/auth";
 // Bottom navigation (Mobile only)
 
 const BottomBar = () => {
@@ -95,11 +98,13 @@ const BottomBar = () => {
 };
 
 export const MainLayout = ({ children }) => {
+  const { userRole, setUserRole } = useUserData();
   const [showLogin, setShowLogin] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
-
   const [showTopBar, setShowTopBar] = useState(true);
+  const [userName, setUserName] = useState(null);
+  const [password, setPassWord] = useState(null);
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -136,13 +141,25 @@ export const MainLayout = ({ children }) => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const { mutate: signIn, isPending: isPendingSignUp } = useSignInWithEmail({
+    onSuccess: (data) => {
+      if (data?.status === 200 && data?.isActive) {
+        toast.success(data?.message);
+        const accessToken = data?.data?.tokens?.accessToken; // Simulated auth token
+        localStorage.setItem("authToken", accessToken);
+        setShowLogin(false);
+        router.push("/dashboard");
+      }
+    },
+    onError: (error) => {
+      toast.error(error?.message);
+    },
+  });
+
   // Handle login form submit
   const handleLoginSubmit = (e) => {
     e.preventDefault();
-    const fakeToken = "123456"; // Simulated auth token
-    localStorage.setItem("authToken", fakeToken);
-    setShowLogin(false);
-    router.push("/dashboard");
+    signIn({ email: userName, password: password });
   };
 
   return (
@@ -270,6 +287,8 @@ export const MainLayout = ({ children }) => {
                   className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
                   required
                   aria-label="Email"
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
                 />
                 <input
                   type="password"
@@ -277,16 +296,20 @@ export const MainLayout = ({ children }) => {
                   className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
                   required
                   aria-label="Password"
+                  value={password}
+                  onChange={(e) => setPassWord(e.target.value)}
                 />
                 <button
                   type="submit"
                   className="text-white py-2 px-4 rounded transition"
-                  style={{ backgroundColor: "#0d9dff" }}
+                  style={{
+                    background: "linear-gradient(to right, #8b5cf6, #3b82f6)",
+                  }}
                   onMouseEnter={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#0c90e5")
+                    (e.currentTarget.style.backgroundColor = "#3b82f6")
                   }
                   onMouseLeave={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#0d9dff")
+                    (e.currentTarget.style.backgroundColor = "#3b82f6")
                   }
                   onClick={() => setShowLogin(true)}
                 >

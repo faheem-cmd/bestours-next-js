@@ -22,7 +22,7 @@ const TourismCard = () => {
         className="flex flex-col-reverse md:flex-row-reverse items-center max-w-6xl w-full bg-white/30 backdrop-blur-lg rounded-3xl shadow-2xl p-8 md:p-12 gap-10 md:gap-20"
         initial={{ opacity: 0, y: 50 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
       >
         {/* Description side */}
         <motion.div
@@ -89,7 +89,7 @@ const TourismCard = () => {
               transformStyle: "preserve-3d",
             }}
             animate={{ rotateY: showBack ? 180 : 0 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
           >
             {/* Front side */}
             <motion.div

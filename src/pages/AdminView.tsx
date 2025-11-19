@@ -1,0 +1,394 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { createUser, deleteUser, getAllUsers, updateProfile } from "../api";
+import { useUserData } from "../store/auth";
+import toast from "react-hot-toast";
+import {
+  FaUsers,
+  FaPlus,
+  FaWallet,
+  FaSearch,
+  FaUserEdit,
+  FaTrash,
+} from "react-icons/fa";
+
+export default function AdminView() {
+  const router = useRouter();
+  const { userRole } = useUserData();
+
+  const [activeTab, setActiveTab] = useState("users");
+  const [users, setUsers] = useState([]);
+  const [selectedUserId, setSelectedUserId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    isAdmin: false,
+  });
+
+  const [errors, setErrors] = useState({});
+
+  const { data: usersList, refetch: refetchUsers } = getAllUsers();
+
+  useEffect(() => {
+    if (usersList) setUsers(usersList);
+  }, [usersList]);
+
+  const { mutate: signUp } = createUser({
+    onSuccess: async (data) => {
+      toast.success(data?.message);
+      resetForm();
+      await refetchUsers();
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: deleteUer } = deleteUser({
+    onSuccess: () => refetchUsers(),
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: updateUser } = updateProfile({
+    onSuccess: () => {
+      toast.success("Updated successfully");
+      resetForm();
+      refetchUsers();
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const resetForm = () => {
+    setSelectedUserId(null);
+    setForm({
+      name: "",
+      email: "",
+      phone: "",
+      password: "",
+      isAdmin: false,
+    });
+    setErrors({});
+  };
+
+  const validate = () => {
+    const err = {};
+    if (!form.name.trim()) err.name = "Name is required";
+    if (!form.email.trim()) err.email = "Email is required";
+    if (!form.phone.trim()) err.phone = "Phone is required";
+    if (!selectedUserId && !form.password.trim())
+      err.password = "Password is required";
+    return err;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const v = validate();
+    setErrors(v);
+    if (Object.keys(v).length > 0) return;
+
+    if (selectedUserId) {
+      updateUser({
+        id: selectedUserId,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        isAdmin: !!form.isAdmin,
+      });
+    } else {
+      signUp({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        password: form.password.trim(),
+        isAdmin: !!form.isAdmin,
+      });
+    }
+  };
+
+  const handleEdit = (id) => {
+    const u = users.find((x) => x._id === id);
+    setSelectedUserId(id);
+    setForm({
+      name: u.name,
+      email: u.email,
+      phone: u.phone,
+      password: "",
+      isAdmin: u.isAdmin,
+    });
+  };
+
+  const filteredUsers = users.filter((u) =>
+    `${u.name} ${u.email} ${u.phone}`
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <main className="flex-1 bg-gradient-to-b from-purple-100 to-white min-h-screen text-gray-800">
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        {/* HEADER */}
+        <motion.h1
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-3xl font-bold text-gray-900 mb-2"
+        >
+          Admin Dashboard
+        </motion.h1>
+
+        <p className="text-gray-600 mb-8">
+          Manage users, roles, and admin controls.
+        </p>
+
+        {/* SUMMARY CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          {/* Card: Total Users */}
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            className="p-6 bg-white rounded-3xl shadow-lg border flex items-center gap-4"
+          >
+            <div className="p-4 bg-purple-600 text-white rounded-2xl shadow">
+              <FaUsers size={24} />
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm">Total Users</p>
+              <h2 className="text-2xl font-bold">{users.length}</h2>
+            </div>
+          </motion.div>
+
+          {/* Card: Wallet */}
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            className="p-6 bg-white rounded-3xl shadow-lg border flex items-center gap-4"
+          >
+            <div className="p-4 bg-blue-600 text-white rounded-2xl shadow">
+              <FaWallet size={24} />
+            </div>
+            <div>
+              <p className="text-gray-500 text-sm">Wallet</p>
+              <h2 className="text-2xl font-bold">$0</h2>
+            </div>
+          </motion.div>
+
+          {/* Card: Add New User */}
+          <motion.div
+            whileHover={{ scale: 1.02 }}
+            className="p-6 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-3xl shadow text-white flex items-center gap-4 cursor-pointer"
+            onClick={() => setSelectedUserId(null)}
+          >
+            <div className="p-4 bg-white/20 backdrop-blur rounded-2xl">
+              <FaPlus size={22} />
+            </div>
+            <div>
+              <p className="text-sm">Create</p>
+              <h2 className="text-xl font-semibold">New User</h2>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* MAIN SECTION */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* USER FORM */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="bg-white rounded-3xl shadow-xl p-6 border"
+          >
+            <h3 className="text-xl font-semibold mb-4">
+              {selectedUserId ? "Edit User" : "Create User"}
+            </h3>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <input
+                type="text"
+                placeholder="Full Name"
+                className="input-box"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+              {errors.name && <p className="error">{errors.name}</p>}
+
+              <input
+                type="email"
+                placeholder="Email"
+                className="input-box"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+              />
+              {errors.email && <p className="error">{errors.email}</p>}
+
+              <input
+                type="text"
+                placeholder="Phone"
+                className="input-box"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+              {errors.phone && <p className="error">{errors.phone}</p>}
+
+              {!selectedUserId && (
+                <>
+                  <input
+                    type="password"
+                    placeholder="Password"
+                    className="input-box"
+                    value={form.password}
+                    onChange={(e) =>
+                      setForm({ ...form, password: e.target.value })
+                    }
+                  />
+                  {errors.password && (
+                    <p className="error">{errors.password}</p>
+                  )}
+                </>
+              )}
+
+              <label className="flex items-center gap-2 text-sm mt-3">
+                <input
+                  type="checkbox"
+                  checked={form.isAdmin}
+                  onChange={(e) =>
+                    setForm({ ...form, isAdmin: e.target.checked })
+                  }
+                />
+                Admin user
+              </label>
+
+              <button className="btn-primary w-full mt-3">
+                {selectedUserId ? "Update User" : "Create User"}
+              </button>
+            </form>
+          </motion.div>
+
+          {/* USER TABLE */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="lg:col-span-2 bg-white rounded-3xl shadow-xl p-6 border"
+          >
+            <div className="flex justify-between mb-4">
+              <div className="relative w-72">
+                <FaSearch className="absolute left-3 top-3 text-gray-400" />
+                <input
+                  type="text"
+                  placeholder="Search users..."
+                  className="pl-10 input-box"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left bg-gray-50">
+                  <th className="py-3 px-2">Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th className="text-center">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredUsers.map((u) => (
+                  <motion.tr
+                    key={u._id}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="border-b hover:bg-gray-50"
+                  >
+                    <td className="py-3 px-2">{u.name}</td>
+                    <td>{u.email}</td>
+                    <td>{u.phone}</td>
+
+                    <td className="text-center flex items-center justify-center gap-3 py-2">
+                      {/* VIEW */}
+                      <button
+                        onClick={() => router.push(`/trips?user=${u._id}`)}
+                        className="action-btn bg-green-500"
+                      >
+                        View
+                      </button>
+
+                      {/* EDIT */}
+                      <button
+                        onClick={() => handleEdit(u._id)}
+                        className="action-btn bg-yellow-500"
+                      >
+                        <FaUserEdit />
+                      </button>
+
+                      {/* DELETE */}
+                      <button
+                        onClick={() => deleteUer({ userId: u._id })}
+                        className="action-btn bg-red-600"
+                      >
+                        <FaTrash />
+                      </button>
+                    </td>
+                  </motion.tr>
+                ))}
+
+                {filteredUsers.length === 0 && (
+                  <tr>
+                    <td colSpan="4" className="py-6 text-center text-gray-500">
+                      No users found
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </motion.div>
+        </section>
+      </div>
+
+      {/* CSS UTILITIES */}
+      <style jsx>{`
+        .input-box {
+          width: 100%;
+          padding: 10px 14px;
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
+          outline: none;
+          transition: 0.2s;
+        }
+        .input-box:focus {
+          border-color: #7c3aed;
+          box-shadow: 0 0 0 3px #7c3aed30;
+        }
+        .btn-primary {
+          background: linear-gradient(to right, #7c3aed, #4f46e5);
+          color: white;
+          padding: 10px;
+          border-radius: 12px;
+          font-weight: 600;
+          transition: 0.2s;
+        }
+        .btn-primary:hover {
+          transform: scale(1.02);
+        }
+        .error {
+          font-size: 12px;
+          color: red;
+        }
+        .action-btn {
+          color: white;
+          padding: 8px 10px;
+          border-radius: 12px;
+          font-size: 13px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: 0.15s;
+        }
+        .action-btn:hover {
+          transform: scale(1.1);
+        }
+      `}</style>
+    </main>
+  );
+}

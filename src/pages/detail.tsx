@@ -3,10 +3,18 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { MainLayout } from "../components/Layout/MainLayout";
 import { usePackageData } from "../store/auth";
+import { useEffect } from "react";
+import { useRouter } from "next/router";
 
 export default function TourismPage() {
+  const router = useRouter();
   const { packageData } = usePackageData();
 
+  useEffect(() => {
+    if (!packageData) {
+      router.replace("/");
+    }
+  }, [packageData, router]);
   return (
     <MainLayout>
       <div style={{ width: "100%", backgroundColor: "#fff" }}>
