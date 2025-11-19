@@ -42,8 +42,9 @@ AxiosInstance.interceptors.response.use(
     const errors = (error.response?.data as ErrorResponseType)?.errors;
     if (errors && typeof errors === "object") {
       const firstKey = Object.keys(errors)[0]; // Get the first key
-      errorDisc = errors[firstKey][0]; // Access the first error message
+      errorDisc = (errors as Record<string, any[]>)[firstKey]?.[0]; // Access the first error message safely
     }
+
     if (errorMessageResponse === "Too Many Attempts.") {
     }
     return Promise.reject({

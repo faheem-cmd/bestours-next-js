@@ -76,15 +76,14 @@ export default function AdminView() {
   };
 
   const validate = () => {
-    const err = {};
     if (!form.name.trim()) err.name = "Name is required";
     if (!form.email.trim()) err.email = "Email is required";
     if (!form.phone.trim()) err.phone = "Phone is required";
-    if (!selectedUserId && !form.password.trim())
+    if (!selectedUserId && !form.password?.trim())
       err.password = "Password is required";
+
     return err;
   };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     const v = validate();

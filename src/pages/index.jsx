@@ -84,10 +84,7 @@ export default function Home() {
           </p>
           <HeroSection />
           <TourismCard
-            title="Tropical Paradise"
-            description="Escape to turquoise waters and golden sands with this luxury getaway."
-            imageUrl="https://images.unsplash.com/photo-1520520731457-9283dd14aa66?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
-            buttonText="Book Now"
+          // title="Tropical Paradise"
           />
           <Destination
             packageName={"INTERNATIONAL PACKAGES"}
