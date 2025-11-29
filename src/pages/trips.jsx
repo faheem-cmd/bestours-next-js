@@ -1,20 +1,22 @@
 // pages/trips.js
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import { CiDiscount1 } from "react-icons/ci";
 import {
-  FaEdit,
-  FaTrash,
-  FaTimes,
   FaCheck,
-  FaPlus,
-  FaWallet,
+  FaEdit,
   FaPercentage,
-  FaChartLine,
   FaPlane,
+  FaPlus,
+  FaTimes,
+  FaTrash,
+  FaWallet,
 } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { createTravelPackage, getUserOffer, updateDiscount } from "../api";
 
 export default function TripsPage() {
   const router = useRouter();
@@ -39,21 +41,62 @@ export default function TripsPage() {
     persons: "",
     amount: "",
     description: "",
+    duration: "",
+    hotels: "",
+    advanceAmount: "",
+    balanceAmount: "",
+    balanceCutoffDate: "",
   });
 
+  const {
+    data: offerData,
+    refetch: refetchOffer,
+    status,
+  } = getUserOffer({
+    variables: { userId: router?.query?.user },
+    enabled: !!router?.query?.user,
+  });
   useEffect(() => {
     // sample token check — keep existing behavior
     const token = localStorage.getItem("authToken");
     setTimeout(() => {
       if (!token) {
         // if you want redirect to login, enable this
-        // router.replace('/');
-        setLoading(false);
+        router.replace("/");
+        // setLoading(false);
       } else {
         setLoading(false);
       }
     }, 250);
   }, [router]);
+
+  useEffect(() => {
+    if (offerData?.success) {
+      setWalletAmount(offerData?.data?.offer?.addAmountToWallet);
+      setOfferPercentage(offerData?.data?.offer?.offerPercentage);
+    }
+  }, [offerData]);
+
+  console.log(offerData, "myd");
+
+  const { mutate: updateOffer, isPending } = updateDiscount({
+    onSuccess: async (data) => {
+      await refetchOffer();
+      setWalletAmount("");
+      setOfferPercentage("");
+      toast.success(data?.message);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: addPackage, isSuccess } = createTravelPackage({
+    onSuccess: async (data) => {
+      resetForm();
+      await refetchOffer();
+      toast.success(data?.message);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -62,34 +105,54 @@ export default function TripsPage() {
 
   const validateForm = () => {
     if (!form.location.trim()) {
-      alert("Trip location is required!");
+      toast.error("Trip location is required!");
       return false;
     }
-    if (!form.startDate) {
-      alert("Start date is required!");
-      return false;
-    }
-    if (!form.endDate) {
-      alert("End date is required!");
+    if (!form.duration) {
+      toast.error("Duration required!");
       return false;
     }
     if (!form.persons || Number(form.persons) <= 0) {
-      alert("Number of persons must be greater than 0!");
+      toast.error("Number of persons must be greater than 0!");
       return false;
     }
+    if (!form.startDate) {
+      toast.error("Start date is required!");
+      return false;
+    }
+    if (!form.endDate) {
+      toast.error("End date is required!");
+      return false;
+    }
+
     if (!form.amount || Number(form.amount) <= 0) {
-      alert("Amount must be greater than 0!");
+      toast.error("Amount must be greater than 0!");
       return false;
     }
+
     return true;
   };
 
   const handleAddTrip = () => {
     if (!validateForm()) return;
     const newTrip = { ...form };
-    setTrips((p) => [newTrip, ...p]);
-    setTotalRevenue((r) => r + Number(form.amount));
-    resetForm();
+    // setTrips((p) => [newTrip, ...p]);
+    // setTotalRevenue((r) => r + Number(form.amount));
+    addPackage({
+      userId: router?.query?.user,
+      destination: newTrip?.location,
+      duration: newTrip?.duration,
+      hotels: newTrip?.hotels,
+      numberOfMembers: newTrip?.persons,
+      packageAmount: newTrip?.amount,
+      advanceAmount: newTrip?.advanceAmount,
+      balanceAmount: newTrip?.balanceAmount,
+      balanceCutoffDate: newTrip?.balanceCutoffDate,
+      travelStartDate: newTrip?.startDate,
+      travelEndDate: newTrip?.endDate,
+      specialNote: newTrip?.description,
+    });
+    console.log(newTrip, "myrur");
   };
 
   const handleEditTrip = (index) => {
@@ -130,21 +193,27 @@ export default function TripsPage() {
       persons: "",
       amount: "",
       description: "",
+      duration: "",
+      hotels: "",
+      advanceAmount: "",
+      balanceAmount: "",
+      balanceCutoffDate: "",
     });
 
   const handleSaveOffer = () => {
-    if (!offerPercentage || Number(offerPercentage) <= 0) {
-      alert("Offer percentage must be greater than 0!");
+    if (offerPercentage < 1 || offerPercentage > 100) {
+      toast.error("Offer percentage must be between 1% and 100%");
       return;
     }
     if (!walletAmount || Number(walletAmount) < 0) {
-      alert("Wallet add should be zero or more!");
+      toast.error("Wallet add should be zero or more!");
       return;
     }
-    // Optionally apply walletAmount to wallet state
-    alert(`Offer saved: ${offerPercentage}% — Wallet add ₹${walletAmount}`);
-    setWalletAmount("");
-    setOfferPercentage("");
+    updateOffer({
+      userId: router?.query?.user,
+      offerPercentage: offerPercentage,
+      addAmountToWallet: walletAmount,
+    });
   };
 
   if (loading) {
@@ -162,9 +231,15 @@ export default function TripsPage() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
           <div>
             <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800 tracking-tight">
-              {userName}
+              {offerData?.data?.user?.name
+                ? offerData.data.user.name.charAt(0).toUpperCase() +
+                  offerData.data.user.name.slice(1).toLowerCase()
+                : ""}
             </h1>
-            <p className="text-gray-500 mt-2">Your Travel Dashboard</p>
+            <p className="text-gray-600 mt-2">
+              {" "}
+              Bestaro Number : {offerData?.data?.user?.card_number}
+            </p>
           </div>
 
           {/* Top small stat cards */}
@@ -179,7 +254,7 @@ export default function TripsPage() {
               <div>
                 <div className="text-sm text-gray-600">Total Trips</div>
                 <div className="text-2xl font-bold text-gray-800">
-                  {trips.length}
+                  {offerData?.data?.packageCount || 0}
                 </div>
               </div>
             </motion.div>
@@ -194,7 +269,10 @@ export default function TripsPage() {
               <div>
                 <div className="text-sm text-gray-600">Wallet</div>
                 <div className="text-2xl font-bold text-gray-800">
-                  ₹{walletAmount ? Number(walletAmount) : 0}
+                  ₹
+                  {offerData?.data?.offer?.addAmountToWallet
+                    ? Number(offerData?.data?.offer?.addAmountToWallet)
+                    : 0}
                 </div>
               </div>
             </motion.div>
@@ -204,12 +282,12 @@ export default function TripsPage() {
               className="bg-white rounded-2xl shadow-md px-6 py-5 flex items-center gap-4 min-w-[220px] border border-white"
             >
               <div className="p-3 rounded-lg bg-green-100 text-green-600">
-                <FaChartLine size={20} />
+                <CiDiscount1 size={24} />
               </div>
               <div>
-                <div className="text-sm text-gray-600">Revenue</div>
+                <div className="text-sm text-gray-600">Discount Offer</div>
                 <div className="text-2xl font-bold text-gray-800">
-                  ₹{totalRevenue}
+                  % {offerData?.data?.offer?.offerPercentage ?? 0}
                 </div>
               </div>
             </motion.div>
@@ -232,37 +310,37 @@ export default function TripsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="text-sm">Offer (%)</label>
-              <input
-                type="number"
-                value={offerPercentage}
-                onChange={(e) => setOfferPercentage(e.target.value)}
-                placeholder="10"
-                className="mt-2 p-3 w-full rounded-lg text-gray-900"
-                min={0}
-              />
-            </div>
-
-            <div>
               <label className="text-sm">Add Amount to Wallet (₹)</label>
               <input
                 type="number"
                 value={walletAmount}
                 onChange={(e) => setWalletAmount(e.target.value)}
-                placeholder="500"
+                placeholder="Wallet Amount"
+                className="mt-2 p-3 w-full rounded-lg text-gray-900"
+                min={0}
+              />
+            </div>
+            <div>
+              <label className="text-sm">Offer (%)</label>
+              <input
+                type="number"
+                value={offerPercentage}
+                onChange={(e) => setOfferPercentage(e.target.value)}
+                placeholder="Discont Offer"
                 className="mt-2 p-3 w-full rounded-lg text-gray-900"
                 min={0}
               />
             </div>
 
             <div>
-              <label className="text-sm">Current Revenue</label>
-              <div className="mt-2 p-3 rounded-lg bg-white/20 font-bold">{`₹${totalRevenue}`}</div>
+              <label className="text-sm">Total Earnings from Client</label>
+              <div className="mt-2 p-3 rounded-lg bg-white/20 font-bold">{`₹${offerData?.data?.totalRevenue}`}</div>
             </div>
           </div>
 
           <div className="mt-6">
             <button
+              disabled={isPending}
               onClick={handleSaveOffer}
               className="px-6 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow hover:opacity-90"
             >
@@ -278,47 +356,49 @@ export default function TripsPage() {
           className="bg-white rounded-2xl shadow-md p-8 mb-8 border"
         >
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-semibold">Add New Trip</h3>
+            <h3 className="text-2xl font-semibold">Add New Package</h3>
             <div className="text-sm text-gray-500">Create quick booking</div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-sm text-gray-700">Trip Location *</label>
+              <label className="text-m text-gray-700">Destination *</label>
               <input
                 type="text"
                 name="location"
                 value={form.location}
                 onChange={handleChange}
-                placeholder="Enter location"
+                placeholder="Enter Destination Name"
                 className="mt-2 p-3 border rounded-lg w-full"
               />
             </div>
-
             <div>
-              <label className="text-sm text-gray-700">Start Date *</label>
+              <label className="text-m text-gray-700">Package duration *</label>
               <input
-                type="date"
-                name="startDate"
-                value={form.startDate}
+                type="text"
+                name="duration"
+                value={form.duration}
                 onChange={handleChange}
+                placeholder="Duration in number of days"
                 className="mt-2 p-3 border rounded-lg w-full"
               />
             </div>
-
             <div>
-              <label className="text-sm text-gray-700">End Date *</label>
+              <label className="text-m text-gray-700">Hotels</label>
               <input
-                type="date"
-                name="endDate"
-                value={form.endDate}
+                type="text"
+                name="hotels"
+                value={form.hotels}
                 onChange={handleChange}
+                placeholder="Hotel Name"
                 className="mt-2 p-3 border rounded-lg w-full"
               />
             </div>
 
             <div>
-              <label className="text-sm text-gray-700">Persons *</label>
+              <label className="text-m text-gray-700">
+                Number of members *
+              </label>
               <input
                 type="number"
                 name="persons"
@@ -329,9 +409,33 @@ export default function TripsPage() {
                 min={1}
               />
             </div>
+            <div>
+              <label className="text-m text-gray-700">
+                Travel start date *
+              </label>
+              <input
+                type="date"
+                name="startDate"
+                value={form.startDate}
+                onChange={handleChange}
+                className="mt-2 p-3 border rounded-lg w-full"
+              />
+            </div>
 
             <div>
-              <label className="text-sm text-gray-700">Amount (₹) *</label>
+              <label className="text-m text-gray-700">Travel end Date *</label>
+              <input
+                type="date"
+                name="endDate"
+                value={form.endDate}
+                onChange={handleChange}
+                className="mt-2 p-3 border rounded-lg w-full"
+              />
+            </div>
+            <div>
+              <label className="text-m text-gray-700">
+                Package amount (₹) *
+              </label>
               <input
                 type="number"
                 name="amount"
@@ -342,14 +446,54 @@ export default function TripsPage() {
                 min={1}
               />
             </div>
+            <div>
+              <label className="text-m text-gray-700">
+                Advance amount (₹) *
+              </label>
+              <input
+                type="number"
+                name="advanceAmount"
+                value={form.advanceAmount}
+                onChange={handleChange}
+                placeholder="Enter amount"
+                className="mt-2 p-3 border rounded-lg w-full"
+                min={1}
+              />
+            </div>
 
+            <div>
+              <label className="text-m text-gray-700">
+                Balance amount (₹) *
+              </label>
+              <input
+                type="number"
+                name="balanceAmount"
+                value={form.balanceAmount}
+                onChange={handleChange}
+                placeholder="Enter amount"
+                className="mt-2 p-3 border rounded-lg w-full"
+                min={1}
+              />
+            </div>
+            <div>
+              <label className="text-m text-gray-700">
+                Balance cut-off date
+              </label>
+              <input
+                type="date"
+                name="balanceCutoffDate"
+                value={form.balanceCutoffDate}
+                onChange={handleChange}
+                className="mt-2 p-3 border rounded-lg w-full"
+              />
+            </div>
             <div className="md:col-span-2">
-              <label className="text-sm text-gray-700">Description</label>
+              <label className="text-m text-gray-700">Special note</label>
               <textarea
                 name="description"
                 value={form.description}
                 onChange={handleChange}
-                placeholder="Add trip description (optional)"
+                placeholder="Add package session"
                 className="mt-2 p-3 border rounded-lg w-full"
                 rows={3}
               />
@@ -362,7 +506,7 @@ export default function TripsPage() {
                 onClick={handleAddTrip}
                 className="bg-indigo-600 text-white px-6 py-2 rounded-lg shadow"
               >
-                <FaPlus className="inline mr-2" /> Add Trip
+                <FaPlus className="inline mr-2" /> Add Package
               </button>
             ) : (
               <>

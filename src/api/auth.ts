@@ -78,3 +78,44 @@ export const updateProfile = createMutation<any, any, any, any>({
     }
   },
 });
+
+export const getUserOffer = createQuery<any, any, AxiosError>({
+  queryKey: ["offers"],
+  fetcher: async (params: any) => {
+    try {
+      const response = await AxiosInstance.get(`api/offer/${params?.userId}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+});
+
+export const updateDiscount = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post("api/offer/", variables);
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const createTravelPackage = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post(
+        "api/create-package",
+        variables
+      );
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});

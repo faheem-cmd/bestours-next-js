@@ -13,6 +13,7 @@ import {
   FaSearch,
   FaUserEdit,
   FaTrash,
+  FaEdit,
 } from "react-icons/fa";
 
 export default function AdminView() {
@@ -29,6 +30,7 @@ export default function AdminView() {
     email: "",
     phone: "",
     password: "",
+    cardNumber: "",
     isAdmin: false,
   });
 
@@ -50,7 +52,10 @@ export default function AdminView() {
   });
 
   const { mutate: deleteUer } = deleteUser({
-    onSuccess: () => refetchUsers(),
+    onSuccess: () => {
+      refetchUsers();
+      resetForm();
+    },
     onError: (error) => toast.error(error?.message),
   });
 
@@ -70,20 +75,26 @@ export default function AdminView() {
       email: "",
       phone: "",
       password: "",
+      cardNumber: "",
       isAdmin: false,
     });
     setErrors({});
   };
 
   const validate = () => {
-    if (!form.name.trim()) err.name = "Name is required";
-    if (!form.email.trim()) err.email = "Email is required";
-    if (!form.phone.trim()) err.phone = "Phone is required";
-    if (!selectedUserId && !form.password?.trim())
-      err.password = "Password is required";
+    const newErrors = {}; // <-- fresh object every time
 
-    return err;
+    if (!form.name.trim()) newErrors.name = "Name is required";
+    if (!form.email.trim()) newErrors.email = "Email is required";
+    if (!form.phone.trim()) newErrors.phone = "Phone is required";
+
+    if (!selectedUserId && !form.password?.trim()) {
+      newErrors.password = "Password is required";
+    }
+
+    return newErrors;
   };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const v = validate();
@@ -97,6 +108,7 @@ export default function AdminView() {
         email: form.email.trim(),
         phone: form.phone.trim(),
         isAdmin: !!form.isAdmin,
+        card_number: form?.cardNumber,
       });
     } else {
       signUp({
@@ -105,6 +117,7 @@ export default function AdminView() {
         phone: form.phone.trim(),
         password: form.password.trim(),
         isAdmin: !!form.isAdmin,
+        card_number: form?.cardNumber,
       });
     }
   };
@@ -116,13 +129,19 @@ export default function AdminView() {
       name: u.name,
       email: u.email,
       phone: u.phone,
+      cardNumber: u.card_number,
       password: "",
       isAdmin: u.isAdmin,
     });
   };
 
+  const handlDiscardEdit = (id) => {
+    setSelectedUserId(null);
+    resetForm();
+  };
+
   const filteredUsers = users.filter((u) =>
-    `${u.name} ${u.email} ${u.phone}`
+    `${u?.createdAt}${u.name} ${u.email} ${u.phone}${u.card_number}`
       .toLowerCase()
       .includes(searchQuery.toLowerCase())
   );
@@ -228,7 +247,16 @@ export default function AdminView() {
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
               {errors.phone && <p className="error">{errors.phone}</p>}
-
+              <input
+                type="text"
+                placeholder="Bestaro Card Number"
+                className="input-box"
+                value={form.cardNumber}
+                onChange={(e) =>
+                  setForm({ ...form, cardNumber: e.target.value })
+                }
+              />
+              {errors.card && <p className="error">{errors.card}</p>}
               {!selectedUserId && (
                 <>
                   <input
@@ -260,6 +288,14 @@ export default function AdminView() {
               <button className="btn-primary w-full mt-3">
                 {selectedUserId ? "Update User" : "Create User"}
               </button>
+              {selectedUserId && (
+                <button
+                  className="btn-secondary w-full mt-3"
+                  onClick={handlDiscardEdit}
+                >
+                  Cancel
+                </button>
+              )}
             </form>
           </motion.div>
 
@@ -285,9 +321,11 @@ export default function AdminView() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left bg-gray-50">
+                  <th className="py-3 px-2">Join Date</th>
                   <th className="py-3 px-2">Name</th>
                   <th>Email</th>
                   <th>Phone</th>
+                  <th>Bestaro Card</th>
                   <th className="text-center">Actions</th>
                 </tr>
               </thead>
@@ -300,25 +338,36 @@ export default function AdminView() {
                     animate={{ opacity: 1 }}
                     className="border-b hover:bg-gray-50"
                   >
+                    <td>{new Date(u.createdAt).toLocaleDateString("en-GB")}</td>
+
                     <td className="py-3 px-2">{u.name}</td>
                     <td>{u.email}</td>
                     <td>{u.phone}</td>
-
+                    <td>{u.card_number || "nil"}</td>
                     <td className="text-center flex items-center justify-center gap-3 py-2">
                       {/* VIEW */}
+
                       <button
-                        onClick={() => router.push(`/trips?user=${u._id}`)}
-                        className="action-btn bg-green-500"
+                        onClick={() =>
+                          !u?.isAdmin && router.push(`/trips?user=${u._id}`)
+                        }
+                        disabled={u?.isAdmin}
+                        className={`action-btn w-20 text-white py-2 rounded 
+    ${
+      u?.isAdmin
+        ? "bg-gray-500 cursor-not-allowed opacity-60"
+        : "bg-green-500 hover:bg-green-600"
+    }`}
                       >
-                        View
+                        {u?.isAdmin ? "Admin" : "View"}
                       </button>
 
                       {/* EDIT */}
                       <button
                         onClick={() => handleEdit(u._id)}
-                        className="action-btn bg-yellow-500"
+                        className="action-btn bg-blue-500"
                       >
-                        <FaUserEdit />
+                        <FaEdit />
                       </button>
 
                       {/* DELETE */}
@@ -367,6 +416,25 @@ export default function AdminView() {
           font-weight: 600;
           transition: 0.2s;
         }
+        .btn-secondary {
+          background: linear-gradient(
+            to right,
+            #9ca3af,
+            #6b7280
+          ); /* Gray gradient */
+          color: #fff;
+          padding: 10px;
+          border-radius: 12px;
+          font-weight: 600;
+          transition: 0.2s ease;
+          border: none;
+          cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+          background: linear-gradient(to right, #6b7280, #4b5563);
+        }
+
         .btn-primary:hover {
           transform: scale(1.02);
         }

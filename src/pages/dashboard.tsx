@@ -61,6 +61,7 @@ export default function ProfilePage() {
     isLoading: isUserLoading,
     refetch: refetchProfile,
     isRefetching: isRefetching,
+    isError,
   } = useGetUserProfile();
 
   useEffect(() => {
@@ -74,18 +75,26 @@ export default function ProfilePage() {
     }
   }, [router, userData]);
 
+  useEffect(() => {
+    if (isError) {
+      handleLogout();
+    }
+  }, [isError]);
+
   const handleLogout = async () => {
     try {
       // Clear tokens / session values
-      await localStorage.clear();
+      localStorage.clear();
       setUserRole(null);
 
-      // If you use cookies:
-      document.cookie =
-        "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      setTimeout(() => {
+        // If you use cookies:
+        document.cookie =
+          "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
-      // Redirect to login
-      router.replace("/");
+        // Redirect to login
+        router.replace("/");
+      }, 200);
     } catch (e) {}
   };
 
@@ -94,6 +103,7 @@ export default function ProfilePage() {
       <p className="p-6 text-center text-gray-500">Loading Dashboard...</p>
     );
   }
+  console.log(userData);
 
   return (
     <div className="min-h-screen flex flex-col bg-blue-50">
