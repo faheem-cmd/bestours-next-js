@@ -1,11 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createUser, deleteUser, getAllUsers, updateProfile } from "../api";
 import { useUserData } from "../store/auth";
 import toast from "react-hot-toast";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaSun, FaCloudSun, FaMoon } from "react-icons/fa";
 import {
   FaUsers,
   FaPlus,
@@ -24,7 +26,7 @@ export default function AdminView() {
   const [users, setUsers] = useState([]);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
-
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -39,7 +41,7 @@ export default function AdminView() {
   const { data: usersList, refetch: refetchUsers } = getAllUsers();
 
   useEffect(() => {
-    if (usersList) setUsers(usersList);
+    if (usersList) setUsers(usersList?.users);
   }, [usersList]);
 
   const { mutate: signUp } = createUser({
@@ -93,6 +95,48 @@ export default function AdminView() {
     }
 
     return newErrors;
+  };
+  const GreetingCard = () => {
+    const date = new Date();
+    const hour = date.getHours();
+
+    // Greeting + Icon
+    let greeting = "";
+    let Icon = FaSun;
+
+    if (hour < 12) {
+      greeting = "Good Morning";
+      Icon = FaSun;
+    } else if (hour < 17) {
+      greeting = "Good Afternoon";
+      Icon = FaCloudSun;
+    } else {
+      greeting = "Good Evening";
+      Icon = FaMoon;
+    }
+
+    // Standard date → "Wednesday, March 05, 2025"
+    const formattedDate = date.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "2-digit",
+      year: "numeric",
+    });
+
+    return (
+      <motion.div
+        whileHover={{ scale: 1.02 }}
+        className="p-6 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl shadow-lg 
+                 text-white flex flex-col gap-3 cursor-pointer"
+      >
+        <div className="flex items-center gap-3">
+          <Icon className="text-3xl" />
+          <h2 className="text-2xl font-bold tracking-wide">{greeting}</h2>
+        </div>
+
+        <p className="text-md opacity-90 tracking-wide">{formattedDate}</p>
+      </motion.div>
+    );
   };
 
   const handleSubmit = (e) => {
@@ -173,8 +217,10 @@ export default function AdminView() {
               <FaUsers size={24} />
             </div>
             <div>
-              <p className="text-gray-500 text-sm">Total Users</p>
-              <h2 className="text-2xl font-bold">{users.length}</h2>
+              <p className="text-gray-500 text-sm">Total Customers</p>
+              <h2 className="text-2xl font-bold">
+                {users?.filter((item) => item?.isAdmin === false)?.length}
+              </h2>
             </div>
           </motion.div>
 
@@ -187,25 +233,15 @@ export default function AdminView() {
               <FaWallet size={24} />
             </div>
             <div>
-              <p className="text-gray-500 text-sm">Wallet</p>
-              <h2 className="text-2xl font-bold">$0</h2>
+              <p className="text-gray-500 text-sm">Total Revanue (TAC)</p>
+              <h2 className="text-2xl font-bold">
+                ₹ {usersList?.totalTac ?? 0}
+              </h2>
             </div>
           </motion.div>
 
           {/* Card: Add New User */}
-          <motion.div
-            whileHover={{ scale: 1.02 }}
-            className="p-6 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-3xl shadow text-white flex items-center gap-4 cursor-pointer"
-            onClick={() => setSelectedUserId(null)}
-          >
-            <div className="p-4 bg-white/20 backdrop-blur rounded-2xl">
-              <FaPlus size={22} />
-            </div>
-            <div>
-              <p className="text-sm">Create</p>
-              <h2 className="text-xl font-semibold">New User</h2>
-            </div>
-          </motion.div>
+          <GreetingCard />
         </div>
 
         {/* MAIN SECTION */}
@@ -259,15 +295,26 @@ export default function AdminView() {
               {errors.card && <p className="error">{errors.card}</p>}
               {!selectedUserId && (
                 <>
-                  <input
-                    type="password"
-                    placeholder="Password"
-                    className="input-box"
-                    value={form.password}
-                    onChange={(e) =>
-                      setForm({ ...form, password: e.target.value })
-                    }
-                  />
+                  <div className="flex items-center w-full border border-gray-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-indigo-500 transition input-box">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Password"
+                      className="flex-1 py-2 focus:outline-none bg-transparent"
+                      value={form.password}
+                      onChange={(e) =>
+                        setForm({ ...form, password: e.target.value })
+                      }
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      className="ml-2 text-gray-500 hover:text-gray-700"
+                    >
+                      {!showPassword ? <FaEyeSlash /> : <FaEye />}
+                    </button>
+                  </div>
+
                   {errors.password && (
                     <p className="error">{errors.password}</p>
                   )}

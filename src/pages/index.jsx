@@ -19,6 +19,7 @@ import {
   INTERNATIONAL_PACKAGES,
 } from "../components/constants";
 import { APIProvider } from "../api/APIProvider";
+import ContactModal from "../components/ContactModal";
 
 const DEFAULT_SEO = {
   title: "Travel Site (Apsyadira)",
@@ -96,9 +97,9 @@ export default function Home() {
           />
 
           <div className="flex justify-center mt-10" id="target-section">
-            <button className="text-white text-base font-medium bg-gradient-to-r from-blue-500 to-purple-500 hover:from-ourple-500 hover:to-blue-500 py-3 px-20 w-full sm:w-auto rounded-full transition-all duration-300 mt-10">
+            {/* <button className="text-white text-base font-medium bg-gradient-to-r from-blue-500 to-purple-500 hover:from-ourple-500 hover:to-blue-500 py-3 px-20 w-full sm:w-auto rounded-full transition-all duration-300 mt-10">
               More Destination
-            </button>
+            </button> */}
           </div>
         </div>
 
@@ -120,13 +121,14 @@ export default function Home() {
           <div className="flex flex-col lg:flex-row justify-between">
             <div className="w-full lg:w-5/12 px-5 lg:px-20 ">
               <h4 className="text-4xl font-bold">
-                Protect yourself and your family’s future
+                Protect your travel package with Bestours travel insurance
               </h4>
               <p className="leading-relaxed mt-5">
-                Lorem ipsum dolor sit amet consectetur, adipisicing elit.
-                Voluptates expedita, quibusdam, consequuntur doloribus est, vel
-                autem accusamus aut aperiam sed illo consectetur odit impedit
-                distinctio! Laborum vitae itaque quo molestias.
+                Travel Insurance protects your trip from unexpected problems
+                like cancellations, medical needs, or lost bags. It gives you
+                simple and reliable support whenever something goes wrong. With
+                Bestours, you can travel peacefully knowing you are always
+                covered.
               </p>
               <button
                 className="rounded-full px-5 py-3 shadow-md mt-10 text-white w-2/4 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 transition-all"
@@ -168,7 +170,7 @@ export default function Home() {
           pointerEvents: "auto", // ✅ ensure clickable
         }}
       >
-        <div
+        {/* <div
           style={{
             background: "linear-gradient(to right, white, #fff)",
             color: "#fff",
@@ -191,7 +193,7 @@ export default function Home() {
             style={{ width: 34, height: 34 }}
             onClick={scrollToSection}
           />
-        </div>
+        </div> */}
 
         {/* Chat Icon */}
         <button
@@ -215,7 +217,7 @@ export default function Home() {
 
         {/* WhatsApp Icon */}
         <a
-          href="https://wa.me/1234567890" // Replace with your WhatsApp number
+          href="https://wa.me/919778392081" // Replace with your WhatsApp number
           target="_blank"
           rel="noopener noreferrer"
           style={{
@@ -236,175 +238,7 @@ export default function Home() {
           <FaWhatsapp size={24} />
         </a>
       </div>
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            {/* Overlay */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
-              style={{
-                position: "fixed",
-                inset: 0,
-                background: "rgba(0,0,0,0.4)",
-                backdropFilter: "blur(4px)",
-                zIndex: 9998,
-                pointerEvents: "auto", // ✅ ensure clickable
-              }}
-            />
-
-            {/* Modal */}
-            <motion.div
-              initial={{ x: 300, opacity: 0, scale: 0.95 }}
-              animate={{ x: 0, opacity: 1, scale: 1 }}
-              exit={{ x: 300, opacity: 0, scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 130 }}
-              style={{
-                position: "fixed",
-                top: "80px",
-                right: "20px",
-                width: "320px",
-                maxWidth: "90vw",
-                background: "rgba(255,255,255,0.98)",
-                borderRadius: "24px",
-                padding: "24px",
-                boxShadow: "0 10px 30px rgba(0,0,0,0.15)",
-                zIndex: 10000,
-                border: "1px solid rgba(200,200,200,0.2)",
-                display: "flex",
-                flexDirection: "column",
-                gap: "16px",
-                pointerEvents: "auto", // ✅ ensure clickable
-              }}
-            >
-              {/* Header */}
-              <h3
-                style={{
-                  fontSize: "22px",
-                  fontWeight: 700,
-                  marginBottom: "12px",
-                  textAlign: "center",
-                  color: "#1e293b",
-                }}
-              >
-                Plan Your Trip
-              </h3>
-
-              <p
-                style={{
-                  fontSize: "14px",
-                  color: "#475569",
-                  textAlign: "center",
-                  marginBottom: "12px",
-                }}
-              >
-                Fill out the form below and our travel experts will get back to
-                you shortly.
-              </p>
-
-              {/* Form */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  alert("Message Sent!");
-                  setIsOpen(false);
-                }}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "12px",
-                }}
-              >
-                <input
-                  type="text"
-                  placeholder="Your Name"
-                  required
-                  style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: "1px solid #ccc",
-                    outline: "none",
-                    fontSize: "14px",
-                  }}
-                />
-                <input
-                  type="email"
-                  placeholder="Your Email"
-                  required
-                  style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: "1px solid #ccc",
-                    outline: "none",
-                    fontSize: "14px",
-                  }}
-                />
-                <textarea
-                  rows={3}
-                  placeholder="Tell us about your travel plans"
-                  required
-                  style={{
-                    padding: "12px",
-                    borderRadius: "12px",
-                    border: "1px solid #ccc",
-                    outline: "none",
-                    fontSize: "14px",
-                    resize: "none",
-                  }}
-                />
-                <button
-                  type="submit"
-                  style={{
-                    borderRadius: "9999px",
-                    padding: "12px",
-                    background: "linear-gradient(to right, #8b5cf6, #3b82f6)",
-                    color: "#fff",
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    border: "none",
-                    transition: "all 0.3s",
-                    fontSize: "15px",
-                    boxShadow: "0 4px 12px rgba(139,92,246,0.4)",
-                  }}
-                >
-                  Send Inquiry
-                </button>
-              </form>
-
-              {/* Close Button */}
-              <button
-                onClick={() => setIsOpen(false)}
-                style={{
-                  position: "absolute",
-                  top: "12px",
-                  right: "12px",
-                  fontSize: "20px",
-                  color: "#64748b",
-                  background: "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                }}
-              >
-                ✕
-              </button>
-
-              {/* Footer Quote */}
-              <p
-                style={{
-                  fontSize: "12px",
-                  fontStyle: "italic",
-                  textAlign: "center",
-                  color: "#64748b",
-                }}
-              >
-                "Adventure awaits – let's make it unforgettable!"
-              </p>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      <ContactModal isOpen={isOpen} setIsOpen={setIsOpen} />
     </>
   );
 }

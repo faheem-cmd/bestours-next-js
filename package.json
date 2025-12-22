@@ -15,7 +15,7 @@
     "axios": "^1.13.2",
     "framer-motion": "^12.23.24",
     "js-cookie": "^3.0.5",
-    "next": "^15.5.4",
+    "next": "15.5.9",
     "next-react-svg": "^1.1.2",
     "next-seo": "^4.14.1",
     "next-transpile-modules": "^10.0.1",

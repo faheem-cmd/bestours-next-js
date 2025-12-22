@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useGetUserProfile, useSignInWithEmail } from "../api";
 import { useUserData } from "../store/auth";
@@ -11,28 +11,30 @@ import TravelerProfile from "./TravelerProfile";
 /* -------------------------
    Header and Footer
    ------------------------- */
-const Header = ({ onClick }: any) => (
-  <header className="bg-white shadow-md px-6 py-4 flex items-center justify-between sticky top-0 z-20">
-    <div className="flex items-center space-x-3">
-      <img src="/logo.png" alt="Logo" className="h-10 w-auto" />
-    </div>
-    <nav className="space-x-4 hidden md:flex">
-      {/* <Link href="#" className="text-gray-700 hover:text-blue-500 transition">
-        Profile
-      </Link>
-      <Link href="#" className="text-gray-700 hover:text-blue-500 transition">
-        Points
-      </Link> */}
-      <Link
-        href="#"
-        className="text-gray-700 hover:text-blue-500 transition"
-        onClick={onClick}
-      >
-        Logout
-      </Link>
-    </nav>
-  </header>
-);
+const Header = ({ onClick }: any) => {
+  const router = useRouter();
+
+  return (
+    <header className="bg-white shadow-md px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+      <div className="flex items-center space-x-3">
+        <img
+          src="/logo.png"
+          alt="Logo"
+          className="h-10 w-auto"
+          onClick={() => router.replace("/")}
+        />
+      </div>
+      <nav className="flex items-center">
+        <button
+          onClick={onClick}
+          className="bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-500 transition"
+        >
+          Logout
+        </button>
+      </nav>
+    </header>
+  );
+};
 
 const Footer = () => (
   <footer className="bg-white shadow-inner px-6 py-4 mt-12">
@@ -66,11 +68,14 @@ export default function ProfilePage() {
 
   useEffect(() => {
     const token = localStorage.getItem("authToken");
+
     if (!token) {
       router.replace("/");
     } else {
       if (userData) {
-        setLoading(false);
+        setTimeout(() => {
+          setLoading(false);
+        }, 200);
       }
     }
   }, [router, userData]);
@@ -98,17 +103,20 @@ export default function ProfilePage() {
     } catch (e) {}
   };
 
-  if (isUserLoading || loading) {
+  if (loading) {
     return (
       <p className="p-6 text-center text-gray-500">Loading Dashboard...</p>
     );
   }
-  console.log(userData);
 
   return (
     <div className="min-h-screen flex flex-col bg-blue-50">
       <Header onClick={() => handleLogout()} />
-      {userData?.data?.isAdmin ? <AdminView /> : <TravelerProfile />}
+      {userData?.data?.isAdmin ? (
+        <AdminView />
+      ) : (
+        <TravelerProfile userData={userData?.data} />
+      )}
 
       <Footer />
     </div>

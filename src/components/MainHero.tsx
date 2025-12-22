@@ -1,8 +1,10 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import ContactModal from "./ContactModal";
 
 export const MainHero = () => {
+  const [isOpen, setIsOpen] = useState(false);
   const backgroundImages = [
     "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2070&q=80",
     "https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=2070&q=80",
@@ -95,6 +97,7 @@ export const MainHero = () => {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              onClick={() => setIsOpen(true)}
               className="border-2 border-cyan-600 text-cyan-700 font-semibold text-lg px-6 py-3 rounded-xl transition-all duration-300"
             >
               Book Now
@@ -104,10 +107,10 @@ export const MainHero = () => {
           {/* Travel Tags */}
           <div className="flex flex-wrap gap-3 mt-5">
             {[
-              "🏝️ Beach Escapes",
-              "🏔️ Mountain Hikes",
-              "🏙️ City Lights",
-              "🌊 Dive Spots",
+              "✈️ Flight Booking",
+              "🏨 Hotel Booking",
+              "🗺️ Tourism Packages",
+              "🚌 Travel Transfers",
             ].map((tag, i) => (
               <motion.span
                 key={i}
@@ -144,6 +147,7 @@ export const MainHero = () => {
           </div>
         </motion.div>
       </div>
+      <ContactModal isOpen={isOpen} setIsOpen={setIsOpen} />
     </section>
   );
 };

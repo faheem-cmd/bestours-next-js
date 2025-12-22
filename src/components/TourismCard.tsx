@@ -4,11 +4,14 @@ import { motion, useInView, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import cardFront from "../components/Layout/card1.jpg";
 import cardBack from "../components/Layout/card2.jpg";
+import { useRouter } from "next/navigation";
 
 const TourismCard = () => {
-  const title = "Helping You Make The Best Memories";
+  const router = useRouter();
+  const title =
+    "Bestaro Card – Helping you invest in your future travel plans.";
   const description =
-    "Established in 2018, we are a passionate team based in Kerala, dedicated to curating unforgettable travel experiences for adventurers and explorers from around the globe.";
+    "At Bestours, we believe travel should reward you long after the trip ends. That’s why we created Bestaro, a unique travel membership that brings you exclusive privileges, loyalty rewards, and savings every time you travel. With Bestaro, every adventure adds more value to your next one — turning every journey into a smarter, more rewarding experience.";
 
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -37,6 +40,7 @@ const TourismCard = () => {
           <p className="text-gray-700 text-base md:text-lg">{description}</p>
 
           <motion.button
+            onClick={() => router.push("/bestaro")}
             whileHover={{
               scale: 1.05,
               boxShadow: "0px 10px 20px rgba(0,0,0,0.2)",

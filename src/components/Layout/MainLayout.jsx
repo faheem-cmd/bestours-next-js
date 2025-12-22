@@ -1,12 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiPhoneCall, FiLogIn, FiMail } from "react-icons/fi";
 import toast from "react-hot-toast";
 import { FaPlaneDeparture } from "react-icons/fa";
 import card3 from "../Layout/card3.png";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 import {
   FaMapMarkerAlt,
   FaFacebookF,
@@ -15,7 +16,12 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import Image from "next/image";
-import { useSignInWithEmail } from "../../api";
+import {
+  useResetPassword,
+  useSendOtp,
+  useSignInWithEmail,
+  useVerifyOtp,
+} from "../../api";
 
 import { usePackageData, useUserData } from "../../store/auth";
 // Bottom navigation (Mobile only)
@@ -28,15 +34,38 @@ const BottomBar = () => {
           {/* Contact Info */}
           <div className="flex flex-col gap-2">
             <h3 className="font-bold text-lg mb-2">Contact Us</h3>
-            <p className="flex items-center gap-2 hover:opacity-90 transition">
-              <FiPhoneCall /> +91 80826 48902
-            </p>
-            <p className="flex items-center gap-2 hover:opacity-90 transition">
-              <FiMail /> info@example.com
-            </p>
-            <p className="flex items-center gap-2 hover:opacity-90 transition">
-              <FaMapMarkerAlt /> 123 Main Street, City, India
-            </p>
+            <a
+              href="tel:+91 9778392081"
+              className="flex items-center gap-2 hover:opacity-90"
+            >
+              <p className="flex items-center gap-2 hover:opacity-90 transition">
+                <FiPhoneCall /> +91 9778392081
+              </p>
+            </a>
+            <a
+              href="tel:+91 9207392081"
+              className="flex items-center gap-2 hover:opacity-90"
+            >
+              <p className="flex items-center gap-2 hover:opacity-90 transition">
+                <FiPhoneCall /> +91 9207392081
+              </p>
+            </a>
+            <a
+              href="mailto:plan@bestours.in"
+              className="flex items-center gap-2 hover:opacity-90"
+            >
+              <p className="flex items-center gap-2 hover:opacity-90 transition">
+                <FiMail /> plan@bestours.in
+              </p>
+            </a>
+            <div style={{ top: 20 }}>
+              <p className="flex items-start gap-2 hover:opacity-90 transition">
+                <FaMapMarkerAlt />
+                S7, 2nd floor, Ajiyal Complex, Kochi
+                <br />
+                Kakkanad, Kerala, 682030
+              </p>
+            </div>
           </div>
 
           {/* Social Media */}
@@ -73,24 +102,19 @@ const BottomBar = () => {
           {/* Quick Links */}
           <div className="flex flex-col gap-2">
             <h3 className="font-bold text-lg mb-2">Quick Links</h3>
-            <a href="/" className="hover:opacity-80 transition">
-              Home
-            </a>
+
             <a href="/about" className="hover:opacity-80 transition">
               About
             </a>
             <a href="/contact" className="hover:opacity-80 transition">
               Contact
             </a>
-            <a href="/dashboard" className="hover:opacity-80 transition">
-              Dashboard
-            </a>
           </div>
         </div>
 
         {/* Copyright */}
         <div className="text-center mt-8 text-sm opacity-90">
-          © {new Date().getFullYear()} Your Company Name. All rights reserved.
+          © {new Date().getFullYear()} Bestours All rights reserved.
         </div>
       </div>
     </footer>
@@ -105,6 +129,52 @@ export const MainLayout = ({ children }) => {
   const [showTopBar, setShowTopBar] = useState(true);
   const [userName, setUserName] = useState(null);
   const [password, setPassWord] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword1, setShowPassword1] = useState(false);
+  const [showPassword2, setShowPassword2] = useState(false);
+
+  const [step, setStep] = useState("login");
+  const [resetEmail, setResetEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPass, setConfirmPass] = useState("");
+
+  const handleClose = () => {
+    setShowLogin(false);
+    setStep("login");
+    setNewPassword("");
+    setResetEmail("");
+    setConfirmPass("");
+    setOtp("");
+    setShowPassword1(false);
+    setShowPassword2(false);
+  };
+
+  const sendOtp = async () => {
+    if (!resetEmail) return toast.error("Enter email");
+    sendResetOtp({
+      email: resetEmail,
+    });
+  };
+
+  const verifyOtp = async () => {
+    if (!otp) return toast.error("Enter OTP");
+    verifyOtpCode({
+      email: resetEmail,
+      otp: otp,
+    });
+  };
+
+  const resetPassword = async () => {
+    if (!newPassword || !confirmPass) return toast.error("Enter all fields");
+    if (newPassword !== confirmPass)
+      return toast.error("Passwords do not match");
+    resetPasswordUser({
+      email: resetEmail,
+      otp: otp,
+      newPassword: newPassword,
+    });
+  };
 
   useEffect(() => {
     let lastScrollY = window.scrollY;
@@ -156,6 +226,47 @@ export const MainLayout = ({ children }) => {
     },
   });
 
+  const { mutate: sendResetOtp, isPending: isSending } = useSendOtp({
+    onSuccess: (data) => {
+      if (data?.success) {
+        toast.success(data?.message);
+        setStep("otp");
+      }
+    },
+    onError: (error) => {
+      toast.error(error?.message);
+    },
+  });
+
+  const { mutate: verifyOtpCode, isPending: isVerify } = useVerifyOtp({
+    onSuccess: (data) => {
+      if (data?.success) {
+        toast.success(data?.message);
+        setStep("reset");
+      }
+    },
+    onError: (error) => {
+      toast.error(error?.message);
+    },
+  });
+
+  const { mutate: resetPasswordUser, isPending: isReset } = useResetPassword({
+    onSuccess: (data) => {
+      if (data?.success) {
+        toast.success("Password reset successfully");
+        setStep("login"); // go back to login
+        setResetEmail("");
+        setConfirmPass("");
+        setNewPassword("");
+        setOtp("");
+        setUserName(null);
+        setPassWord(null);
+      }
+    },
+    onError: (error) => {
+      toast.error(error?.message);
+    },
+  });
   // Handle login form submit
   const handleLoginSubmit = (e) => {
     e.preventDefault();
@@ -173,19 +284,19 @@ export const MainLayout = ({ children }) => {
       >
         <div className="flex items-center gap-4">
           <a
-            href="tel:+918082648902"
+            href="tel:+91 9778392081"
             className="flex items-center gap-2 hover:opacity-90"
           >
             <FiPhoneCall />
-            +91 8082648902
+            +91 9778392081
           </a>
         </div>
         <div className="flex items-center gap-4">
           <a
-            href="mailto:hello@planvacations.in"
+            href="mailto:plan@bestours.in?subject=Bestour%20Enquiry"
             className="flex items-center gap-2 hover:opacity-90"
           >
-            <FiMail /> hello@bestours.in
+            <FiMail /> plan@bestours.in
           </a>
           <a href="#" className="hover:opacity-80 transition">
             <FaInstagram />
@@ -193,7 +304,6 @@ export const MainLayout = ({ children }) => {
         </div>
       </motion.div>
       {/* Top green contact bar */}
-
       {/* White navbar just below the green bar */}
       <nav
         className={`fixed w-full z-40 px-4 py-3 flex items-center justify-between transition-all duration-300 ${
@@ -208,7 +318,12 @@ export const MainLayout = ({ children }) => {
       >
         {/* Logo */}
         <div className="flex items-center">
-          <img src="/logo.png" alt="Logo" className="h-10 w-auto" />
+          <img
+            src="/logo.png"
+            alt="Logo"
+            className="h-10 w-auto"
+            onClick={() => router.replace("/")}
+          />
           <div style={{ width: 30, height: 60 }}></div>
         </div>
 
@@ -235,87 +350,235 @@ export const MainLayout = ({ children }) => {
           </div> */}
         </div>
       </nav>
-
       {/* Main content with padding top to avoid content behind navbar */}
       <div className="pt-20">{children}</div>
-
       {/* Bottom navigation bar for mobile */}
       <BottomBar />
-
       {/* Floating Call Button on Mobile */}
       <a
-        href="tel:+918082648902"
+        href="tel:+91 9778392081"
         className="sm:hidden fixed bottom-20 right-4 z-50 bg-blue-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-2 hover:bg-blue-700 transition"
       >
         <FiPhoneCall className="text-xl" />
         Call
       </a>
-
-      {/* Login Modal */}
+      {/* Login Modal */};{/* Login + Forgot Password Modal */}
       <AnimatePresence>
         {showLogin && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4"
           >
             <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
+              initial={{ scale: 0.85, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              className="bg-white rounded-xl shadow-lg w-full max-w-sm p-6 relative"
+              exit={{ scale: 0.85, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 120 }}
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 relative overflow-hidden"
             >
-              {/* Close button */}
+              <div className="absolute inset-x-0 top-0 h-2 bg-gradient-to-r from-indigo-500 to-blue-500"></div>
+
               <button
-                className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-lg"
-                onClick={() => setShowLogin(false)}
-                aria-label="Close Login Modal"
+                className="absolute top-3 right-3 text-gray-500 hover:text-gray-700 text-xl"
+                onClick={() => {
+                  handleClose();
+                }}
               >
                 ✕
               </button>
 
-              <h2 className="text-2xl font-bold mb-4 text-center">Login</h2>
+              {/* ----- FORGOT PASSWORD STEPS STATE ----- */}
+              {step === "login" && (
+                <>
+                  <h2 className="text-2xl font-semibold text-center mt-2 mb-6 text-gray-800">
+                    Welcome Back
+                  </h2>
 
-              <form
-                className="flex flex-col gap-4"
-                onSubmit={handleLoginSubmit}
-              >
-                <input
-                  type="email"
-                  placeholder="Email"
-                  className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  required
-                  aria-label="Email"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                />
-                <input
-                  type="password"
-                  placeholder="Password"
-                  className="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
-                  required
-                  aria-label="Password"
-                  value={password}
-                  onChange={(e) => setPassWord(e.target.value)}
-                />
-                <button
-                  type="submit"
-                  className="text-white py-2 px-4 rounded transition"
-                  style={{
-                    background: "linear-gradient(to right, #8b5cf6, #3b82f6)",
-                  }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#3b82f6")
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.backgroundColor = "#3b82f6")
-                  }
-                  onClick={() => setShowLogin(true)}
-                >
-                  Login
-                </button>
-              </form>
+                  <form
+                    className="flex flex-col gap-5"
+                    onSubmit={handleLoginSubmit}
+                  >
+                    <div className="flex flex-col gap-1">
+                      <label className="text-sm font-medium text-gray-700">
+                        Email
+                      </label>
+                      <input
+                        type="email"
+                        placeholder="Enter your email"
+                        className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                        value={userName}
+                        required
+                        onChange={(e) => setUserName(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1 relative">
+                      <label className="text-sm font-medium text-gray-700">
+                        Password
+                      </label>
+                      <div className="flex items-center w-full border border-gray-300 rounded-lg px-3">
+                        <input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Enter your password"
+                          required
+                          value={password}
+                          onChange={(e) => setPassWord(e.target.value)}
+                          className="flex-1 py-2 outline-none"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          className="ml-2 text-gray-500"
+                        >
+                          {!showPassword ? <FaEyeSlash /> : <FaEye />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="text-white py-3 rounded-lg mt-3 font-semibold shadow-md bg-gradient-to-r from-indigo-600 to-blue-500"
+                    >
+                      Login
+                    </button>
+
+                    {/* Forgot password */}
+                    <p
+                      className="text-center text-sm text-indigo-600 mt-2 cursor-pointer"
+                      onClick={() => setStep("email")}
+                    >
+                      Forgot Password?
+                    </p>
+                  </form>
+                </>
+              )}
+
+              {/* ---------- STEP 1 : ENTER EMAIL ---------- */}
+              {step === "email" && (
+                <>
+                  <h2 className="text-xl font-semibold text-center mb-6">
+                    Reset Password
+                  </h2>
+
+                  <div className="flex flex-col gap-5">
+                    <input
+                      type="email"
+                      placeholder="Enter your email"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                    />
+
+                    <button
+                      disabled={isSending}
+                      className="text-white py-3 rounded-lg font-semibold shadow-md bg-gradient-to-r from-indigo-600 to-blue-500"
+                      onClick={sendOtp}
+                    >
+                      {isSending ? "Please wait..." : " Send OTP"}
+                    </button>
+
+                    <p
+                      className="text-center text-sm text-gray-600 cursor-pointer"
+                      onClick={() => setStep("login")}
+                    >
+                      Back to Login
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {/* ---------- STEP 2 : OTP VERIFY ---------- */}
+              {step === "otp" && (
+                <>
+                  <h2 className="text-xl font-semibold text-center mb-6">
+                    Verify OTP
+                  </h2>
+
+                  <div className="flex flex-col gap-5">
+                    <input
+                      type="text"
+                      placeholder="Enter OTP"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                    />
+
+                    <button
+                      className="text-white py-3 rounded-lg font-semibold shadow-md bg-gradient-to-r from-indigo-600 to-blue-500"
+                      onClick={verifyOtp}
+                    >
+                      {isVerify ? "Verifying..." : "Verify OTP"}
+                    </button>
+
+                    <p
+                      className="text-center text-sm text-gray-600 cursor-pointer"
+                      onClick={() => setStep("email")}
+                    >
+                      Change Email
+                    </p>
+                  </div>
+                </>
+              )}
+
+              {/* ---------- STEP 3 : RESET PASSWORD ---------- */}
+              {step === "reset" && (
+                <>
+                  <h2 className="text-xl font-semibold text-center mb-6">
+                    Set New Password
+                  </h2>
+
+                  <div className="flex flex-col gap-5">
+                    <div className="flex items-center w-full border border-gray-300 rounded-lg px-3">
+                      <input
+                        placeholder="New Password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="flex-1 py-2 outline-none"
+                        type={showPassword1 ? "text" : "password"}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword1((prev) => !prev)}
+                        className="ml-2 text-gray-500"
+                      >
+                        {!showPassword1 ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
+                    <div className="flex items-center w-full border border-gray-300 rounded-lg px-3">
+                      <input
+                        placeholder="Confirm Password"
+                        value={confirmPass}
+                        onChange={(e) => setConfirmPass(e.target.value)}
+                        className="flex-1 py-2 outline-none"
+                        type={showPassword2 ? "text" : "password"}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword2((prev) => !prev)}
+                        className="ml-2 text-gray-500"
+                      >
+                        {!showPassword2 ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
+                    <button
+                      className="text-white py-3 rounded-lg font-semibold shadow-md bg-gradient-to-r from-indigo-600 to-blue-500"
+                      onClick={resetPassword}
+                    >
+                      Reset Password
+                    </button>
+
+                    <p
+                      className="text-center text-sm text-gray-600 cursor-pointer"
+                      onClick={() => setStep("login")}
+                    >
+                      Back to Login
+                    </p>
+                  </div>
+                </>
+              )}
             </motion.div>
           </motion.div>
         )}

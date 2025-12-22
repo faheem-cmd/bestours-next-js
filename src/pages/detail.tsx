@@ -3,11 +3,13 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { MainLayout } from "../components/Layout/MainLayout";
 import { usePackageData } from "../store/auth";
-import { useEffect } from "react";
-import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import ContactModal from "../components/ContactModal";
 
 export default function TourismPage() {
   const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
   const { packageData } = usePackageData();
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function TourismPage() {
             alignItems: "center",
             justifyContent: "center",
             overflow: "hidden",
-            top: 35,
+            top: -50,
           }}
         >
           <Image
@@ -37,7 +39,7 @@ export default function TourismPage() {
             fill
             style={{
               objectFit: "cover",
-              filter: "brightness(70%)",
+              filter: "brightness(95%)",
             }}
             priority
           />
@@ -150,13 +152,14 @@ export default function TourismPage() {
               onMouseLeave={(e) =>
                 (e.currentTarget.style.transform = "scale(1)")
               }
-              onClick={() => alert("Booking flow coming soon!")}
+              onClick={() => setIsOpen(true)}
             >
               Book Now
             </button>
           </motion.div>
         </section>
       </div>
+      <ContactModal isOpen={isOpen} setIsOpen={setIsOpen} />
     </MainLayout>
   );
 }

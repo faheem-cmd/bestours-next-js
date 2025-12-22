@@ -2,7 +2,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useRouter } from "next/router";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { CiDiscount1 } from "react-icons/ci";
@@ -16,11 +16,20 @@ import {
   FaTrash,
   FaWallet,
 } from "react-icons/fa";
-import { createTravelPackage, getUserOffer, updateDiscount } from "../api";
+import {
+  createTravelPackage,
+  deletePackage,
+  getUserOffer,
+  getUserPackagesById,
+  updateDiscount,
+  updatePackage,
+} from "../api";
 
 export default function TripsPage() {
   const router = useRouter();
-  const userName = "Muhammed Faheem";
+
+  const searchParams = useSearchParams();
+  const user = searchParams.get("user");
 
   const [loading, setLoading] = useState(true);
 
@@ -46,6 +55,7 @@ export default function TripsPage() {
     advanceAmount: "",
     balanceAmount: "",
     balanceCutoffDate: "",
+    tac: "",
   });
 
   const {
@@ -53,9 +63,54 @@ export default function TripsPage() {
     refetch: refetchOffer,
     status,
   } = getUserOffer({
-    variables: { userId: router?.query?.user },
-    enabled: !!router?.query?.user,
+    variables: { userId: user },
+    enabled: !!user,
   });
+
+  const { data: packageData, refetch: refetchPackage } = getUserPackagesById({
+    variables: { userId: user },
+    enabled: !!user,
+  });
+
+  const { mutate: updateOffer, isPending } = updateDiscount({
+    onSuccess: async (data) => {
+      await refetchOffer();
+      setWalletAmount("");
+      setOfferPercentage("");
+      toast.success(data?.message);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: addPackage, isSuccess } = createTravelPackage({
+    onSuccess: async (data) => {
+      resetForm();
+      await refetchOffer();
+      await refetchPackage();
+      toast.success(data?.message);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: updatePackageData } = updatePackage({
+    onSuccess: () => {
+      toast.success("Updated successfully");
+      resetForm();
+      refetchOffer();
+      refetchPackage();
+      setEditIndex(null);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: deletePackageById } = deletePackage({
+    onSuccess: () => {
+      refetchOffer();
+      refetchPackage();
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
   useEffect(() => {
     // sample token check — keep existing behavior
     const token = localStorage.getItem("authToken");
@@ -79,27 +134,9 @@ export default function TripsPage() {
 
   console.log(offerData, "myd");
 
-  const { mutate: updateOffer, isPending } = updateDiscount({
-    onSuccess: async (data) => {
-      await refetchOffer();
-      setWalletAmount("");
-      setOfferPercentage("");
-      toast.success(data?.message);
-    },
-    onError: (error) => toast.error(error?.message),
-  });
-
-  const { mutate: addPackage, isSuccess } = createTravelPackage({
-    onSuccess: async (data) => {
-      resetForm();
-      await refetchOffer();
-      toast.success(data?.message);
-    },
-    onError: (error) => toast.error(error?.message),
-  });
-
   const handleChange = (e) => {
     const { name, value } = e.target;
+    console.log(name, value, "faheem");
     setForm((p) => ({ ...p, [name]: value }));
   };
 
@@ -129,6 +166,10 @@ export default function TripsPage() {
       toast.error("Amount must be greater than 0!");
       return false;
     }
+    if (!form.tac || Number(form.tac) <= 0) {
+      toast.error("Amount must be greater than 0!");
+      return false;
+    }
 
     return true;
   };
@@ -139,38 +180,62 @@ export default function TripsPage() {
     // setTrips((p) => [newTrip, ...p]);
     // setTotalRevenue((r) => r + Number(form.amount));
     addPackage({
-      userId: router?.query?.user,
+      userId: user,
       destination: newTrip?.location,
       duration: newTrip?.duration,
       hotels: newTrip?.hotels,
       numberOfMembers: newTrip?.persons,
       packageAmount: newTrip?.amount,
       advanceAmount: newTrip?.advanceAmount,
-      balanceAmount: newTrip?.balanceAmount,
+      balanceAmount: newTrip?.amount - newTrip?.advanceAmount,
       balanceCutoffDate: newTrip?.balanceCutoffDate,
       travelStartDate: newTrip?.startDate,
       travelEndDate: newTrip?.endDate,
       specialNote: newTrip?.description,
+      tac: newTrip?.tac,
     });
     console.log(newTrip, "myrur");
   };
 
-  const handleEditTrip = (index) => {
-    setEditIndex(index);
-    setForm(trips[index]);
+  const handleEditTrip = (item, index) => {
+    setEditIndex(item?._id);
+    setForm({
+      location: item?.destination,
+      startDate: item?.travelStartDate?.split("T")[0],
+      endDate: item?.travelEndDate?.split("T")[0],
+      persons: item?.numberOfMembers,
+      amount: item?.packageAmount,
+      description: item?.specialNote,
+      duration: item?.duration,
+      hotels: item?.hotels,
+      advanceAmount: item?.advanceAmount,
+      balanceAmount:
+        item?.balanceAmount || item?.packageAmount - item?.advanceAmount,
+      balanceCutoffDate: item?.balanceCutoffDate,
+      tac: item?.tac,
+    });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleUpdateTrip = () => {
     if (!validateForm()) return;
-    const newTrips = [...trips];
-    const oldAmount = Number(newTrips[editIndex].amount || 0);
-    const newAmount = Number(form.amount);
-    newTrips[editIndex] = { ...form };
-    setTrips(newTrips);
-    setTotalRevenue((r) => r - oldAmount + newAmount);
-    resetForm();
-    setEditIndex(null);
+    const newTrip = { ...form };
+    updatePackageData({
+      id: editIndex,
+      userId: user,
+      destination: newTrip?.location,
+      duration: newTrip?.duration,
+      hotels: newTrip?.hotels,
+      numberOfMembers: newTrip?.persons,
+      packageAmount: newTrip?.amount,
+      advanceAmount: newTrip?.advanceAmount,
+      balanceAmount: newTrip?.amount - newTrip?.advanceAmount,
+      tac: newTrip?.tac,
+      balanceCutoffDate: newTrip?.balanceCutoffDate,
+      travelStartDate: newTrip?.startDate,
+      travelEndDate: newTrip?.endDate,
+      specialNote: newTrip?.description,
+    });
   };
 
   const handleCancelEdit = () => {
@@ -178,11 +243,9 @@ export default function TripsPage() {
     setEditIndex(null);
   };
 
-  const handleDeleteTrip = (index) => {
+  const handleDeleteTrip = (id) => {
     if (!confirm("Delete this trip?")) return;
-    const removedAmount = Number(trips[index].amount || 0);
-    setTotalRevenue((r) => r - removedAmount);
-    setTrips((p) => p.filter((_, i) => i !== index));
+    deletePackageById({ id: id });
   };
 
   const resetForm = () =>
@@ -198,10 +261,11 @@ export default function TripsPage() {
       advanceAmount: "",
       balanceAmount: "",
       balanceCutoffDate: "",
+      tac: "",
     });
 
   const handleSaveOffer = () => {
-    if (offerPercentage < 1 || offerPercentage > 100) {
+    if (offerPercentage < 0 || offerPercentage > 100) {
       toast.error("Offer percentage must be between 1% and 100%");
       return;
     }
@@ -210,7 +274,7 @@ export default function TripsPage() {
       return;
     }
     updateOffer({
-      userId: router?.query?.user,
+      userId: user,
       offerPercentage: offerPercentage,
       addAmountToWallet: walletAmount,
     });
@@ -437,7 +501,7 @@ export default function TripsPage() {
                 Package amount (₹) *
               </label>
               <input
-                type="number"
+                type="text"
                 name="amount"
                 value={form.amount}
                 onChange={handleChange}
@@ -448,10 +512,10 @@ export default function TripsPage() {
             </div>
             <div>
               <label className="text-m text-gray-700">
-                Advance amount (₹) *
+                Advance / Paid amount (₹) *
               </label>
               <input
-                type="number"
+                type="text"
                 name="advanceAmount"
                 value={form.advanceAmount}
                 onChange={handleChange}
@@ -466,13 +530,26 @@ export default function TripsPage() {
                 Balance amount (₹) *
               </label>
               <input
-                type="number"
+                type="text"
                 name="balanceAmount"
-                value={form.balanceAmount}
+                value={form.amount - form.advanceAmount}
                 onChange={handleChange}
                 placeholder="Enter amount"
                 className="mt-2 p-3 border rounded-lg w-full"
                 min={1}
+                disabled={true}
+              />
+            </div>
+            <div>
+              <label className="text-m text-gray-700">TAC (₹) *</label>
+              <input
+                type="text"
+                name="tac"
+                value={form.tac}
+                onChange={handleChange}
+                placeholder="Enter amount"
+                className="mt-2 p-3 border rounded-lg w-full"
+                // min={1}
               />
             </div>
             <div>
@@ -514,7 +591,7 @@ export default function TripsPage() {
                   onClick={handleUpdateTrip}
                   className="bg-green-600 text-white px-6 py-2 rounded-lg shadow"
                 >
-                  <FaCheck className="inline mr-2" /> Update Trip
+                  <FaCheck className="inline mr-2" /> Update Package
                 </button>
                 <button
                   onClick={handleCancelEdit}
@@ -528,49 +605,106 @@ export default function TripsPage() {
         </motion.div>
 
         {/* Trips list */}
+        {offerData?.data?.packageCount > 0 && (
+          <h2 className="text-xl font-semibold mb-4 text-gray-900">Packages</h2>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <AnimatePresence>
-            {trips.map((trip, index) => (
+            {packageData?.data?.map((trip, index) => (
               <motion.div
                 key={index}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
-                className="bg-white rounded-2xl shadow-md overflow-hidden border"
+                className="rounded-2xl shadow-lg overflow-hidden border bg-white hover:shadow-xl transition-all duration-300"
               >
-                <div className="p-5 space-y-2">
-                  <h3 className="text-lg font-semibold">{trip.location}</h3>
-                  <p className="text-sm text-gray-500">
-                    <strong>Start:</strong> {trip.startDate}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    <strong>End:</strong> {trip.endDate}
-                  </p>
-                  <p className="text-sm text-gray-500">
-                    <strong>Persons:</strong> {trip.persons}
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    <strong>Amount:</strong> ₹{trip.amount}
-                  </p>
-                  {trip.description && (
-                    <p className="text-sm text-gray-600">{trip.description}</p>
-                  )}
+                {/* Gradient Header */}
+                <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-4">
+                  <h3 className="text-2xl font-bold text-white capitalize">
+                    {trip?.destination}
+                  </h3>
+                </div>
 
-                  <div className="flex justify-end gap-3 mt-3">
+                {/* Content */}
+                <div className="p-5 space-y-4">
+                  {/* Two Column Details */}
+                  <div className="grid grid-cols-2 gap-3 text-sm text-gray-700">
+                    <p>
+                      <strong>Hotel:</strong> {trip?.hotels}
+                    </p>
+                    <p>
+                      <strong>Duration:</strong> {trip?.duration}
+                    </p>
+
+                    <p>
+                      <strong>Start Date:</strong>{" "}
+                      {trip?.travelStartDate
+                        ? new Date(trip.travelStartDate).toLocaleDateString(
+                            "en-GB"
+                          )
+                        : ""}
+                    </p>
+
+                    <p>
+                      <strong>End Date:</strong>{" "}
+                      {trip?.travelEndDate
+                        ? new Date(trip.travelEndDate).toLocaleDateString(
+                            "en-GB"
+                          )
+                        : ""}
+                    </p>
+
+                    <p>
+                      <strong>Persons:</strong> {trip?.numberOfMembers}
+                    </p>
+
+                    <p>
+                      <strong>Balance Cutoff:</strong>{" "}
+                      {trip?.balanceCutoffDate
+                        ? new Date(trip.balanceCutoffDate).toLocaleDateString(
+                            "en-GB"
+                          )
+                        : "nil"}
+                    </p>
+                  </div>
+
+                  {/* Amount Section */}
+                  <div className="bg-gray-50 rounded-xl p-4 border text-sm text-gray-800 space-y-2">
+                    <p>
+                      <strong>Total Amount:</strong> ₹{trip?.packageAmount}
+                    </p>
+                    <p>
+                      <strong>Advance:</strong> ₹{trip?.advanceAmount ?? "nil"}
+                    </p>
+                    <p>
+                      <strong>Balance:</strong> ₹{trip?.balanceAmount ?? "nil"}
+                    </p>
+                    <p>
+                      <strong>TAC:</strong> ₹{trip?.tac ?? "nil"}
+                    </p>
+                  </div>
+
+                  {/* Special Note */}
+                  <p className="text-gray-600 text-sm">
+                    <strong>Special Note:</strong> {trip?.specialNote ?? "nil"}
+                  </p>
+
+                  {/* Actions */}
+                  <div className="flex justify-end gap-3 pt-3">
                     <button
-                      onClick={() => handleDeleteTrip(index)}
-                      className="text-red-600 hover:text-red-800"
+                      onClick={() => handleDeleteTrip(trip?._id)}
+                      className="text-red-600 hover:text-red-800 transition"
                       title="Delete"
                     >
-                      <FaTrash />
+                      <FaTrash size={18} />
                     </button>
-
+                    <div style={{ width: 5 }} />
                     <button
-                      onClick={() => handleEditTrip(index)}
-                      className="text-blue-600 hover:text-blue-800"
+                      onClick={() => handleEditTrip(trip, index)}
+                      className="text-blue-600 hover:text-blue-800 transition"
                       title="Edit"
                     >
-                      <FaEdit />
+                      <FaEdit size={20} />
                     </button>
                   </div>
                 </div>

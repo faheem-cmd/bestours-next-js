@@ -119,3 +119,110 @@ export const createTravelPackage = createMutation<any, any, any, any>({
     }
   },
 });
+
+export const getUserPackagesById = createQuery<any, any, AxiosError>({
+  queryKey: ["user-packages"],
+  fetcher: async (params: any) => {
+    try {
+      const response = await AxiosInstance.get(`api/package/${params?.userId}`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+});
+
+export const updatePackage = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.put("api/update-package", variables);
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const deletePackage = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.delete(
+        `api/delete-package/${variables?.id}`
+      );
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const getUserPackageDetails = createQuery<any, any, AxiosError>({
+  queryKey: ["offers-package"],
+  fetcher: async (params: any) => {
+    try {
+      const response = await AxiosInstance.get(`api/user-package/`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+});
+
+export const useSendOtp = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post("api/send-otp", variables);
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const useVerifyOtp = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post("api/verify-otp", variables);
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const useResetPassword = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post(
+        "api/reset-password",
+        variables
+      );
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const useSubmitContactForm = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post("api/send-mail", variables);
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});

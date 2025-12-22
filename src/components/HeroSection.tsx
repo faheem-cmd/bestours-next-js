@@ -1,10 +1,12 @@
 "use client";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import heroImg from "./im2.jpg";
+import ContactModal from "./ContactModal";
 
 const HeroSection = () => {
+  const [isOpen, setIsOpen] = useState(false);
   const ref = useRef(null);
   const isInView = useInView(ref, {
     once: true,
@@ -39,11 +41,12 @@ const HeroSection = () => {
           Helping You Make <br /> The Best Memories
         </h1>
         <p className="text-gray-600 leading-relaxed text-base md:text-lg mb-6">
-          Established in 2018, we are a passionate team based in Kerala,
-          dedicated to curating unforgettable travel experiences for adventurers
-          and explorers from around the globe.
+          We are a passionate team based in Kerala, dedicated to curating
+          unforgettable travel experiences for adventurers and explorers from
+          around the globe.
         </p>
         <motion.button
+          onClick={() => setIsOpen(true)}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.97 }}
           initial={{ opacity: 0, y: 30 }}
@@ -67,6 +70,7 @@ const HeroSection = () => {
           <Image src={heroImg} alt="Top Destination" width={400} height={400} />
         </div>
       </motion.div>
+      <ContactModal isOpen={isOpen} setIsOpen={setIsOpen} />
     </section>
   );
 };
