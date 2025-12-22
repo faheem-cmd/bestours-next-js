@@ -14,6 +14,7 @@ import {
   FaTwitter,
   FaInstagram,
   FaYoutube,
+  FaWhatsapp,
 } from "react-icons/fa";
 import Image from "next/image";
 import {
@@ -24,9 +25,10 @@ import {
 } from "../../api";
 
 import { usePackageData, useUserData } from "../../store/auth";
+import ContactModal from "../ContactModal";
 // Bottom navigation (Mobile only)
 
-const BottomBar = () => {
+const BottomBar = ({ onClick }) => {
   return (
     <footer className="mt-10">
       <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-6 py-10">
@@ -52,12 +54,12 @@ const BottomBar = () => {
             </a>
             <a
               href="mailto:plan@bestours.in"
-              className="flex items-center gap-2 hover:opacity-90"
+              className="flex items-center gap-2 hover:opacity-90 transition"
             >
-              <p className="flex items-center gap-2 hover:opacity-90 transition">
-                <FiMail /> plan@bestours.in
-              </p>
+              <FiMail />
+              <span>plan@bestours.in</span>
             </a>
+
             <div style={{ top: 20 }}>
               <p className="flex items-start gap-2 hover:opacity-90 transition">
                 <FaMapMarkerAlt />
@@ -73,7 +75,7 @@ const BottomBar = () => {
             <h3 className="font-bold text-lg mb-2">Follow Us</h3>
             <div className="flex gap-4 mt-1">
               <a
-                href="https://facebook.com"
+                href="  https://www.facebook.com/people/Bestours/61566010511281/?rdid=hcT18hZjLOXcVNSm&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F19ucNimrQV%2F"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:opacity-80 transition"
@@ -81,20 +83,21 @@ const BottomBar = () => {
                 <FaFacebookF className="w-6 h-6" />
               </a>
               <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:opacity-80 transition"
-              >
-                <FaTwitter className="w-6 h-6" />
-              </a>
-              <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/bestourplanners?igsh=MWhnemc2dngxN3dlYg=="
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:opacity-80 transition"
               >
                 <FaInstagram className="w-6 h-6" />
+              </a>
+
+              <a
+                href="https://wa.me/919778392081"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:opacity-80 transition"
+              >
+                <FaWhatsapp className="w-6 h-6" />
               </a>
             </div>
           </div>
@@ -103,10 +106,7 @@ const BottomBar = () => {
           <div className="flex flex-col gap-2">
             <h3 className="font-bold text-lg mb-2">Quick Links</h3>
 
-            <a href="/about" className="hover:opacity-80 transition">
-              About
-            </a>
-            <a href="/contact" className="hover:opacity-80 transition">
+            <a className="hover:opacity-80 transition" onClick={onClick}>
               Contact
             </a>
           </div>
@@ -132,7 +132,7 @@ export const MainLayout = ({ children }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [showPassword1, setShowPassword1] = useState(false);
   const [showPassword2, setShowPassword2] = useState(false);
-
+  const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState("login");
   const [resetEmail, setResetEmail] = useState("");
   const [otp, setOtp] = useState("");
@@ -293,12 +293,17 @@ export const MainLayout = ({ children }) => {
         </div>
         <div className="flex items-center gap-4">
           <a
-            href="mailto:plan@bestours.in?subject=Bestour%20Enquiry"
-            className="flex items-center gap-2 hover:opacity-90"
+            href="mailto:plan@bestours.in"
+            className="flex items-center gap-2 hover:opacity-90 transition"
           >
-            <FiMail /> plan@bestours.in
+            <FiMail />
+            <span>plan@bestours.in</span>
           </a>
-          <a href="#" className="hover:opacity-80 transition">
+
+          <a
+            href="https://www.instagram.com/bestourplanners?igsh=MWhnemc2dngxN3dlYg=="
+            className="hover:opacity-80 transition"
+          >
             <FaInstagram />
           </a>
         </div>
@@ -353,7 +358,7 @@ export const MainLayout = ({ children }) => {
       {/* Main content with padding top to avoid content behind navbar */}
       <div className="pt-20">{children}</div>
       {/* Bottom navigation bar for mobile */}
-      <BottomBar />
+      <BottomBar onClick={() => setIsOpen(true)} />
       {/* Floating Call Button on Mobile */}
       <a
         href="tel:+91 9778392081"
@@ -582,6 +587,7 @@ export const MainLayout = ({ children }) => {
             </motion.div>
           </motion.div>
         )}
+        <ContactModal isOpen={isOpen} setIsOpen={setIsOpen} />
       </AnimatePresence>
     </>
   );

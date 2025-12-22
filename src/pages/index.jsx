@@ -109,9 +109,10 @@ export default function Home() {
               What travellers say about us
             </h4>
             <p className="mt-8 leading-relaxed font-semibold text-gray-700 ">
-              Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do
-              eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut
-              enim ad minim veniam.
+              We had a perfectly organised and seamless experience with Bestours
+              everything was planned to perfection, every request was patiently
+              handled, and the team ensured a smooth, comfortable, and truly
+              hassle-free family vacation
             </p>
           </div>
           <PeopleReview />
