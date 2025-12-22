@@ -7,7 +7,7 @@ interface ErrorResponseType {
 
 const DEFAULT_ERROR_NOTIFICATION = "Something went wrong!";
 const AxiosInstance = axios.create({
-  baseURL: "http://127.0.0.1:8000/",
+  baseURL: "https://bestours-api.onrender.com/",
   // baseURL: "https://bestours-api.onrender.com/",
 });
 
