@@ -7,7 +7,7 @@ interface ErrorResponseType {
 
 const DEFAULT_ERROR_NOTIFICATION = "Something went wrong!";
 const AxiosInstance = axios.create({
-  baseURL: "https://bestours-api-zeta.vercel.app/",
+  baseURL: "https://bestours-api-kappa.vercel.app/",
   // baseURL: "https://bestours-api.onrender.com/",
 });
 
