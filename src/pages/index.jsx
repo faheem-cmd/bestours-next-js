@@ -20,26 +20,41 @@ import {
 } from "../components/constants";
 import { APIProvider } from "../api/APIProvider";
 import ContactModal from "../components/ContactModal";
+export const DEFAULT_SEO = {
+  title: "Best Tours & Travel Experiences | Bestours",
+  description:
+    "Discover the best tours, holiday packages, and unforgettable travel experiences with Apsyadira. Explore top destinations with expert guides.",
+  canonical: "https://www.bestours.in/",
 
-const DEFAULT_SEO = {
-  title: "Travel Site (Apsyadira)",
-  description: "Example travel web built with NextJS and Tailwindcss",
   openGraph: {
     type: "website",
-    locale: "en_IE",
-    url: "https://apsyadira.com",
-    title: "Travel Site (Apsyadira)",
-    description: "Example travel web built with NextJS and Tailwindcss",
-    image:
-      "https://prismic-io.s3.amazonaws.com/gary-blog%2F3297f290-a885-4cc6-9b19-3235e3026646_default.jpg",
-    site_name: "apsyadira.com",
-    imageWidth: 1200,
-    imageHeight: 1200,
+    locale: "en_US",
+    url: "https://www.bestours.in/",
+    siteName: "Bestours",
+    title: "Best Tours & Travel Experiences | Bestours",
+    description:
+      "Book the best tours and travel experiences worldwide. Handpicked destinations, trusted guides, and unforgettable journeys.",
+    images: [
+      {
+        url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHaafJv6ohPf-jAzQgn4EsEc0Gn-rmG7CEOw&s",
+        width: 1200,
+        height: 630,
+        alt: "Best Tours & Travel Experiences - Bestours",
+      },
+    ],
   },
-  twitter: {
-    handle: "@garmeeh",
-    cardType: "summary_large_image",
-  },
+
+  additionalMetaTags: [
+    {
+      name: "keywords",
+      content:
+        "best tours, travel packages, holiday tours, travel experiences, guided tours, adventure travel",
+    },
+    {
+      name: "author",
+      content: "Bestours",
+    },
+  ],
 };
 
 export default function Home() {
