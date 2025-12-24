@@ -442,12 +442,36 @@ export const MainLayout = ({ children }) => {
                         </button>
                       </div>
                     </div>
-
                     <button
                       type="submit"
-                      className="text-white py-3 rounded-lg mt-3 font-semibold shadow-md bg-gradient-to-r from-indigo-600 to-blue-500"
+                      disabled={isPendingSignUp}
+                      className={`flex items-center justify-center text-white py-3 rounded-lg mt-3 font-semibold shadow-md
+    bg-gradient-to-r from-indigo-600 to-blue-500
+    ${isPendingSignUp ? "opacity-70 cursor-not-allowed" : ""}`}
                     >
-                      Login
+                      {isPendingSignUp ? (
+                        <svg
+                          className="animate-spin h-5 w-5 text-white"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                            fill="none"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                          />
+                        </svg>
+                      ) : (
+                        "Login"
+                      )}
                     </button>
 
                     {/* Forgot password */}

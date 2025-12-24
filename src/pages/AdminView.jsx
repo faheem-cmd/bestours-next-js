@@ -56,6 +56,7 @@ export default function AdminView() {
   const { mutate: deleteUer } = deleteUser({
     onSuccess: () => {
       refetchUsers();
+      toast.success("User Deleted Successfully");
       resetForm();
     },
     onError: (error) => toast.error(error?.message),
