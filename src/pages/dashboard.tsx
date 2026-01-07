@@ -1,118 +1,136 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useGetUserProfile, useSignInWithEmail } from "../api";
+import { useGetUserProfile } from "../api";
 import { useUserData } from "../store/auth";
 import AdminView from "./AdminView";
 import TravelerProfile from "./TravelerProfile";
+import { queryClient } from "../api/APIProvider";
 
 /* -------------------------
-   Header and Footer
-   ------------------------- */
-const Header = ({ onClick }: any) => {
+   Header
+------------------------- */
+const Header = ({ onLogout }: { onLogout: () => void }) => {
   const router = useRouter();
 
   return (
     <header className="bg-white shadow-md px-6 py-4 flex items-center justify-between sticky top-0 z-20">
-      <div className="flex items-center space-x-3">
-        <img
-          src="/logo.png"
-          alt="Logo"
-          className="h-10 w-auto"
-          onClick={() => router.replace("/")}
-        />
-      </div>
-      <nav className="flex items-center">
-        <button
-          onClick={onClick}
-          className="bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-500 transition"
-        >
-          Logout
-        </button>
-      </nav>
+      <img
+        src="/logo.png"
+        alt="Logo"
+        className="h-10 w-auto cursor-pointer"
+        onClick={() => router.replace("/")}
+      />
+      <button
+        onClick={onLogout}
+        className="bg-blue-500 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-600 transition"
+      >
+        Logout
+      </button>
     </header>
   );
 };
 
+/* -------------------------
+   Footer
+------------------------- */
 const Footer = () => (
   <footer className="bg-white shadow-inner px-6 py-4 mt-12">
-    <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-      <div className="flex items-center space-x-3">
-        <img src="/logo.png" alt="Logo" className="h-8 w-auto" />
-        <span className="text-sm text-gray-600">
-          © {new Date().getFullYear()}
-        </span>
-      </div>
+    <div className="flex justify-center text-sm text-gray-600">
+      © {new Date().getFullYear()}
     </div>
   </footer>
 );
 
 /* -------------------------
+   Loader (Spinner + Animated Text)
+------------------------- */
+const PageLoader = () => (
+  <div className="flex-1 flex flex-col items-center justify-center space-y-4">
+    <div className="h-12 w-12 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
+
+    <p className="text-blue-600 font-medium text-sm tracking-wide">
+      Loading
+      <span className="inline-block animate-pulse">.</span>
+      <span className="inline-block animate-pulse delay-150">.</span>
+      <span className="inline-block animate-pulse delay-300">.</span>
+    </p>
+  </div>
+);
+
+/* -------------------------
    Main Page
-   ------------------------- */
+------------------------- */
 export default function ProfilePage() {
   const router = useRouter();
-  const { userRole, setUserRole } = useUserData();
-  // Loading + logged-in user (profile shown to right)
-  const [loading, setLoading] = useState(true);
+  const { setUserRole } = useUserData();
+  const [initialLoading, setInitialLoading] = useState(true);
 
   const {
     data: userData,
     isLoading: isUserLoading,
-    refetch: refetchProfile,
-    isRefetching: isRefetching,
+    isRefetching,
     isError,
-  } = useGetUserProfile();
+  } = useGetUserProfile({});
 
+  /* -------------------------
+     Auth Guard
+  ------------------------- */
   useEffect(() => {
     const token = localStorage.getItem("authToken");
 
     if (!token) {
       router.replace("/");
-    } else {
-      if (userData) {
-        setTimeout(() => {
-          setLoading(false);
-        }, 200);
-      }
+      return;
     }
-  }, [router, userData]);
 
+    if (userData) {
+      setTimeout(() => setInitialLoading(false), 200);
+    }
+  }, [userData, router]);
+
+  /* -------------------------
+     Auto logout on API error
+  ------------------------- */
   useEffect(() => {
     if (isError) {
       handleLogout();
     }
   }, [isError]);
 
-  const handleLogout = async () => {
-    try {
-      // Clear tokens / session values
-      localStorage.clear();
-      setUserRole(null);
+  /* -------------------------
+     Logout
+  ------------------------- */
+  const handleLogout = () => {
+    localStorage.clear();
+    setUserRole(null);
+    queryClient.clear();
+    document.cookie = "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
 
-      setTimeout(() => {
-        // If you use cookies:
-        document.cookie =
-          "token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-
-        // Redirect to login
-        router.replace("/");
-      }, 200);
-    } catch (e) {}
+    setTimeout(() => {
+      router.replace("/");
+    }, 200);
   };
 
-  if (loading) {
+  /* -------------------------
+     Initial Loading
+  ------------------------- */
+  if (initialLoading) {
     return (
       <p className="p-6 text-center text-gray-500">Loading Dashboard...</p>
     );
   }
 
+  /* -------------------------
+     Render
+  ------------------------- */
   return (
     <div className="min-h-screen flex flex-col bg-blue-50">
-      <Header onClick={() => handleLogout()} />
-      {userData?.data?.isAdmin ? (
+      <Header onLogout={handleLogout} />
+      {isUserLoading ? (
+        <PageLoader />
+      ) : userData?.data?.isAdmin ? (
         <AdminView />
       ) : (
         <TravelerProfile userData={userData?.data} />
