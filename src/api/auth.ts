@@ -132,6 +132,20 @@ export const getUserPackagesById = createQuery<any, any, AxiosError>({
   },
 });
 
+export const getUserReferral = createQuery<any, any, AxiosError>({
+  queryKey: ["user-referral"],
+  fetcher: async (params: any) => {
+    try {
+      const response = await AxiosInstance.get(
+        `api/referral/${params?.userId}`
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+});
+
 export const updatePackage = createMutation<any, any, any, any>({
   mutationFn: async (variables) => {
     try {
@@ -160,11 +174,37 @@ export const deletePackage = createMutation<any, any, any, any>({
   },
 });
 
+export const deleteReferral = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.delete(
+        `api/delete-referral/${variables?.id}`
+      );
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
 export const getUserPackageDetails = createQuery<any, any, AxiosError>({
   queryKey: ["offers-package"],
   fetcher: async (params: any) => {
     try {
       const response = await AxiosInstance.get(`api/user-package/`);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+});
+
+export const getMyReferrals = createQuery<any, any, AxiosError>({
+  queryKey: ["my-refferals"],
+  fetcher: async (params: any) => {
+    try {
+      const response = await AxiosInstance.get(`api/referrals/`);
       return response.data;
     } catch (error) {
       throw error;
@@ -218,6 +258,38 @@ export const useSubmitContactForm = createMutation<any, any, any, any>({
   mutationFn: async (variables) => {
     try {
       const response = await AxiosInstance.post("api/send-mail", variables);
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const createReferal = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post(
+        "api/create-referral",
+        variables
+      );
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
+
+export const updateReferral = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.put(
+        "api/update-referral",
+        variables
+      );
       return response.data;
     } catch (error: any) {
       let message = error?.message;

@@ -15,14 +15,20 @@ import {
   FaTimes,
   FaTrash,
   FaWallet,
+  FaUserFriends,
 } from "react-icons/fa";
+import { FaSlideshare } from "react-icons/fa6";
 import {
+  createReferal,
   createTravelPackage,
   deletePackage,
+  deleteReferral,
   getUserOffer,
   getUserPackagesById,
+  getUserReferral,
   updateDiscount,
   updatePackage,
+  updateReferral,
 } from "../api";
 
 export default function TripsPage() {
@@ -32,10 +38,15 @@ export default function TripsPage() {
   const user = searchParams.get("user");
 
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("packages"); // New state for tabs
 
   // Trips state
   const [trips, setTrips] = useState([]);
   const [editIndex, setEditIndex] = useState(null);
+
+  // Referral Packages state
+  const [referrals, setReferrals] = useState([]);
+  const [editReferralIndex, setEditReferralIndex] = useState(null);
 
   // Offer & finances
   const [offerPercentage, setOfferPercentage] = useState("");
@@ -58,6 +69,15 @@ export default function TripsPage() {
     tac: "",
   });
 
+  // Referral form
+  const [referralForm, setReferralForm] = useState({
+    guestName: "",
+    travelDate: "",
+    package: "",
+    numberOfMembers: "",
+    contactNumber: "",
+  });
+
   const {
     data: offerData,
     refetch: refetchOffer,
@@ -68,6 +88,10 @@ export default function TripsPage() {
   });
 
   const { data: packageData, refetch: refetchPackage } = getUserPackagesById({
+    variables: { userId: user },
+    enabled: !!user,
+  });
+  const { data: referralData, refetch: refetchReferral } = getUserReferral({
     variables: { userId: user },
     enabled: !!user,
   });
@@ -92,6 +116,16 @@ export default function TripsPage() {
     onError: (error) => toast.error(error?.message),
   });
 
+  const { mutate: addReferal } = createReferal({
+    onSuccess: async (data) => {
+      refetchReferral();
+      refetchOffer();
+      resetReferralForm();
+      toast.success(data?.message);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
   const { mutate: updatePackageData } = updatePackage({
     onSuccess: () => {
       toast.success("Updated successfully");
@@ -99,6 +133,16 @@ export default function TripsPage() {
       refetchOffer();
       refetchPackage();
       setEditIndex(null);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: updateReferralData } = updateReferral({
+    onSuccess: () => {
+      toast.success("Updated successfully");
+      resetReferralForm();
+      refetchReferral();
+      setEditReferralIndex(null);
     },
     onError: (error) => toast.error(error?.message),
   });
@@ -111,14 +155,19 @@ export default function TripsPage() {
     onError: (error) => toast.error(error?.message),
   });
 
+  const { mutate: deleteRefer } = deleteReferral({
+    onSuccess: () => {
+      refetchOffer();
+      refetchReferral();
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
   useEffect(() => {
-    // sample token check — keep existing behavior
     const token = localStorage.getItem("authToken");
     setTimeout(() => {
       if (!token) {
-        // if you want redirect to login, enable this
         router.replace("/");
-        // setLoading(false);
       } else {
         setLoading(false);
       }
@@ -132,12 +181,14 @@ export default function TripsPage() {
     }
   }, [offerData]);
 
-  console.log(offerData, "myd");
-
   const handleChange = (e) => {
     const { name, value } = e.target;
-    console.log(name, value, "faheem");
     setForm((p) => ({ ...p, [name]: value }));
+  };
+
+  const handleReferralChange = (e) => {
+    const { name, value } = e.target;
+    setReferralForm((p) => ({ ...p, [name]: value }));
   };
 
   const validateForm = () => {
@@ -161,24 +212,47 @@ export default function TripsPage() {
       toast.error("End date is required!");
       return false;
     }
-
     if (!form.amount || Number(form.amount) <= 0) {
       toast.error("Amount must be greater than 0!");
       return false;
     }
     if (!form.tac || Number(form.tac) <= 0) {
-      toast.error("Amount must be greater than 0!");
+      toast.error("TAC must be greater than 0!");
       return false;
     }
+    return true;
+  };
 
+  const validateReferralForm = () => {
+    if (!referralForm.guestName.trim()) {
+      toast.error("Guest name is required!");
+      return false;
+    }
+    if (!referralForm.travelDate) {
+      toast.error("Travel date is required!");
+      return false;
+    }
+    if (!referralForm.package.trim()) {
+      toast.error("Package is required!");
+      return false;
+    }
+    if (
+      !referralForm.numberOfMembers ||
+      Number(referralForm.numberOfMembers) <= 0
+    ) {
+      toast.error("Number of members must be greater than 0!");
+      return false;
+    }
+    if (!referralForm.contactNumber.trim()) {
+      toast.error("Contact number is required!");
+      return false;
+    }
     return true;
   };
 
   const handleAddTrip = () => {
     if (!validateForm()) return;
     const newTrip = { ...form };
-    // setTrips((p) => [newTrip, ...p]);
-    // setTotalRevenue((r) => r + Number(form.amount));
     addPackage({
       userId: user,
       destination: newTrip?.location,
@@ -194,7 +268,18 @@ export default function TripsPage() {
       specialNote: newTrip?.description,
       tac: newTrip?.tac,
     });
-    console.log(newTrip, "myrur");
+  };
+
+  const handleAddReferral = () => {
+    if (!validateReferralForm()) return;
+    addReferal({
+      userId: user,
+      guestName: referralForm?.guestName,
+      travelDate: referralForm?.travelDate,
+      package: referralForm?.package,
+      numberOfMembers: referralForm?.numberOfMembers,
+      contactNumber: referralForm?.contactNumber,
+    });
   };
 
   const handleEditTrip = (item, index) => {
@@ -214,7 +299,25 @@ export default function TripsPage() {
       balanceCutoffDate: item?.balanceCutoffDate,
       tac: item?.tac,
     });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setActiveTab("packages");
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 100);
+  };
+
+  const handleEditReferral = (item, index) => {
+    setEditReferralIndex(item?._id);
+    setReferralForm({
+      guestName: item.guestName,
+      travelDate: item.travelDate?.split("T")[0],
+      package: item.package,
+      numberOfMembers: item.numberOfMembers,
+      contactNumber: item.contactNumber,
+    });
+    setActiveTab("referrals");
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 100);
   };
 
   const handleUpdateTrip = () => {
@@ -238,14 +341,37 @@ export default function TripsPage() {
     });
   };
 
+  const handleUpdateReferral = () => {
+    if (!validateReferralForm()) return;
+    updateReferralData({
+      id: editReferralIndex,
+      userId: user,
+      guestName: referralForm?.guestName,
+      travelDate: referralForm?.travelDate,
+      package: referralForm?.package,
+      numberOfMembers: referralForm?.numberOfMembers,
+      contactNumber: referralForm?.contactNumber,
+    });
+  };
+
   const handleCancelEdit = () => {
     resetForm();
     setEditIndex(null);
   };
 
+  const handleCancelReferralEdit = () => {
+    resetReferralForm();
+    setEditReferralIndex(null);
+  };
+
   const handleDeleteTrip = (id) => {
     if (!confirm("Delete this trip?")) return;
     deletePackageById({ id: id });
+  };
+
+  const handleDeleteReferral = (index) => {
+    if (!confirm("Delete this referral package?")) return;
+    deleteRefer({ id: index });
   };
 
   const resetForm = () =>
@@ -262,6 +388,15 @@ export default function TripsPage() {
       balanceAmount: "",
       balanceCutoffDate: "",
       tac: "",
+    });
+
+  const resetReferralForm = () =>
+    setReferralForm({
+      guestName: "",
+      travelDate: "",
+      package: "",
+      numberOfMembers: "",
+      contactNumber: "",
     });
 
   const handleSaveOffer = () => {
@@ -301,7 +436,6 @@ export default function TripsPage() {
                 : ""}
             </h1>
             <p className="text-gray-600 mt-2">
-              {" "}
               Bestaro Number : {offerData?.data?.user?.card_number}
             </p>
           </div>
@@ -322,6 +456,20 @@ export default function TripsPage() {
                 </div>
               </div>
             </motion.div>
+            <motion.div
+              whileHover={{ y: -4 }}
+              className="bg-white rounded-2xl shadow-md px-6 py-5 flex items-center gap-4 min-w-[220px] border border-white"
+            >
+              <div className="p-3 rounded-lg bg-purple-100 text-purple-600">
+                <FaSlideshare size={20} />
+              </div>
+              <div>
+                <div className="text-sm text-gray-600">Total Referral</div>
+                <div className="text-2xl font-bold text-gray-800">
+                  {offerData?.data?.referralCount || 0}
+                </div>
+              </div>
+            </motion.div>
 
             <motion.div
               whileHover={{ y: -4 }}
@@ -331,7 +479,7 @@ export default function TripsPage() {
                 <FaWallet size={20} />
               </div>
               <div>
-                <div className="text-sm text-gray-600">Wallet</div>
+                <div className="text-sm text-gray-600">Wallet Amount</div>
                 <div className="text-2xl font-bold text-gray-800">
                   ₹
                   {offerData?.data?.offer?.addAmountToWallet
@@ -413,305 +561,568 @@ export default function TripsPage() {
           </div>
         </motion.div>
 
-        {/* Add New Trip card (wider) */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-2xl shadow-md p-8 mb-8 border"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-semibold">Add New Package</h3>
-            <div className="text-sm text-gray-500">Create quick booking</div>
+        {/* TABS */}
+        <div className="mb-8">
+          <div className="flex gap-2 border-b border-gray-200">
+            <button
+              onClick={() => setActiveTab("packages")}
+              className={`relative px-6 py-3 font-semibold transition-colors ${
+                activeTab === "packages"
+                  ? "text-indigo-600"
+                  : "text-gray-600 hover:text-gray-800"
+              }`}
+            >
+              <FaPlane className="inline mr-2" />
+              Packages
+              {activeTab === "packages" && (
+                <motion.div
+                  layoutId="activeTab"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-indigo-600"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
+            </button>
+            <button
+              onClick={() => setActiveTab("referrals")}
+              className={`relative px-6 py-3 font-semibold transition-colors ${
+                activeTab === "referrals"
+                  ? "text-indigo-600"
+                  : "text-gray-600 hover:text-gray-800"
+              }`}
+            >
+              <FaUserFriends className="inline mr-2" />
+              Referrals
+              {activeTab === "referrals" && (
+                <motion.div
+                  layoutId="activeTab"
+                  className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-600"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                />
+              )}
+            </button>
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="text-m text-gray-700">Destination *</label>
-              <input
-                type="text"
-                name="location"
-                value={form.location}
-                onChange={handleChange}
-                placeholder="Enter Destination Name"
-                className="mt-2 p-3 border rounded-lg w-full"
-              />
-            </div>
-            <div>
-              <label className="text-m text-gray-700">Package duration *</label>
-              <input
-                type="text"
-                name="duration"
-                value={form.duration}
-                onChange={handleChange}
-                placeholder="Duration in number of days"
-                className="mt-2 p-3 border rounded-lg w-full"
-              />
-            </div>
-            <div>
-              <label className="text-m text-gray-700">Hotels</label>
-              <input
-                type="text"
-                name="hotels"
-                value={form.hotels}
-                onChange={handleChange}
-                placeholder="Hotel Name"
-                className="mt-2 p-3 border rounded-lg w-full"
-              />
-            </div>
-
-            <div>
-              <label className="text-m text-gray-700">
-                Number of members *
-              </label>
-              <input
-                type="number"
-                name="persons"
-                value={form.persons}
-                onChange={handleChange}
-                placeholder="1"
-                className="mt-2 p-3 border rounded-lg w-full"
-                min={1}
-              />
-            </div>
-            <div>
-              <label className="text-m text-gray-700">
-                Travel start date *
-              </label>
-              <input
-                type="date"
-                name="startDate"
-                value={form.startDate}
-                onChange={handleChange}
-                className="mt-2 p-3 border rounded-lg w-full"
-              />
-            </div>
-
-            <div>
-              <label className="text-m text-gray-700">Travel end Date *</label>
-              <input
-                type="date"
-                name="endDate"
-                value={form.endDate}
-                onChange={handleChange}
-                className="mt-2 p-3 border rounded-lg w-full"
-              />
-            </div>
-            <div>
-              <label className="text-m text-gray-700">
-                Package amount (₹) *
-              </label>
-              <input
-                type="text"
-                name="amount"
-                value={form.amount}
-                onChange={handleChange}
-                placeholder="Enter amount"
-                className="mt-2 p-3 border rounded-lg w-full"
-                min={1}
-              />
-            </div>
-            <div>
-              <label className="text-m text-gray-700">
-                Advance / Paid amount (₹) *
-              </label>
-              <input
-                type="text"
-                name="advanceAmount"
-                value={form.advanceAmount}
-                onChange={handleChange}
-                placeholder="Enter amount"
-                className="mt-2 p-3 border rounded-lg w-full"
-                min={1}
-              />
-            </div>
-
-            <div>
-              <label className="text-m text-gray-700">
-                Balance amount (₹) *
-              </label>
-              <input
-                type="text"
-                name="balanceAmount"
-                value={form.amount - form.advanceAmount}
-                onChange={handleChange}
-                placeholder="Enter amount"
-                className="mt-2 p-3 border rounded-lg w-full"
-                min={1}
-                disabled={true}
-              />
-            </div>
-            <div>
-              <label className="text-m text-gray-700">TAC (₹) *</label>
-              <input
-                type="text"
-                name="tac"
-                value={form.tac}
-                onChange={handleChange}
-                placeholder="Enter amount"
-                className="mt-2 p-3 border rounded-lg w-full"
-                // min={1}
-              />
-            </div>
-            <div>
-              <label className="text-m text-gray-700">
-                Balance cut-off date
-              </label>
-              <input
-                type="date"
-                name="balanceCutoffDate"
-                value={form.balanceCutoffDate}
-                onChange={handleChange}
-                className="mt-2 p-3 border rounded-lg w-full"
-              />
-            </div>
-            <div className="md:col-span-2">
-              <label className="text-m text-gray-700">Special note</label>
-              <textarea
-                name="description"
-                value={form.description}
-                onChange={handleChange}
-                placeholder="Add package session"
-                className="mt-2 p-3 border rounded-lg w-full"
-                rows={3}
-              />
-            </div>
-          </div>
-
-          <div className="mt-6 flex gap-3">
-            {editIndex === null ? (
-              <button
-                onClick={handleAddTrip}
-                className="bg-indigo-600 text-white px-6 py-2 rounded-lg shadow"
-              >
-                <FaPlus className="inline mr-2" /> Add Package
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={handleUpdateTrip}
-                  className="bg-green-600 text-white px-6 py-2 rounded-lg shadow"
-                >
-                  <FaCheck className="inline mr-2" /> Update Package
-                </button>
-                <button
-                  onClick={handleCancelEdit}
-                  className="bg-gray-300 text-gray-800 px-6 py-2 rounded-lg shadow"
-                >
-                  <FaTimes className="inline mr-2" /> Cancel
-                </button>
-              </>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Trips list */}
-        {offerData?.data?.packageCount > 0 && (
-          <h2 className="text-xl font-semibold mb-4 text-gray-900">Packages</h2>
-        )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence>
-            {packageData?.data?.map((trip, index) => (
+        {/* TAB CONTENT */}
+        <AnimatePresence mode="wait">
+          {activeTab === "packages" && (
+            <motion.div
+              key="packages"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Add New Trip card */}
               <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 20 }}
-                className="rounded-2xl shadow-lg overflow-hidden border bg-white hover:shadow-xl transition-all duration-300"
+                className="bg-white rounded-2xl shadow-md p-8 mb-8 border"
               >
-                {/* Gradient Header */}
-                <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-4">
-                  <h3 className="text-2xl font-bold text-white capitalize">
-                    {trip?.destination}
-                  </h3>
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-2xl font-semibold">Add New Package</h3>
+                  <div className="text-sm text-gray-500">
+                    Create quick booking
+                  </div>
                 </div>
 
-                {/* Content */}
-                <div className="p-5 space-y-4">
-                  {/* Two Column Details */}
-                  <div className="grid grid-cols-2 gap-3 text-sm text-gray-700">
-                    <p>
-                      <strong>Hotel:</strong> {trip?.hotels}
-                    </p>
-                    <p>
-                      <strong>Duration:</strong> {trip?.duration}
-                    </p>
-
-                    <p>
-                      <strong>Start Date:</strong>{" "}
-                      {trip?.travelStartDate
-                        ? new Date(trip.travelStartDate).toLocaleDateString(
-                            "en-GB"
-                          )
-                        : ""}
-                    </p>
-
-                    <p>
-                      <strong>End Date:</strong>{" "}
-                      {trip?.travelEndDate
-                        ? new Date(trip.travelEndDate).toLocaleDateString(
-                            "en-GB"
-                          )
-                        : ""}
-                    </p>
-
-                    <p>
-                      <strong>Persons:</strong> {trip?.numberOfMembers}
-                    </p>
-
-                    <p>
-                      <strong>Balance Cutoff:</strong>{" "}
-                      {trip?.balanceCutoffDate
-                        ? new Date(trip.balanceCutoffDate).toLocaleDateString(
-                            "en-GB"
-                          )
-                        : "nil"}
-                    </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Destination *
+                    </label>
+                    <input
+                      type="text"
+                      name="location"
+                      value={form.location}
+                      onChange={handleChange}
+                      placeholder="Enter Destination Name"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Package duration *
+                    </label>
+                    <input
+                      type="text"
+                      name="duration"
+                      value={form.duration}
+                      onChange={handleChange}
+                      placeholder="Duration in number of days"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">Hotels</label>
+                    <input
+                      type="text"
+                      name="hotels"
+                      value={form.hotels}
+                      onChange={handleChange}
+                      placeholder="Hotel Name"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
                   </div>
 
-                  {/* Amount Section */}
-                  <div className="bg-gray-50 rounded-xl p-4 border text-sm text-gray-800 space-y-2">
-                    <p>
-                      <strong>Total Amount:</strong> ₹{trip?.packageAmount}
-                    </p>
-                    <p>
-                      <strong>Advance:</strong> ₹{trip?.advanceAmount ?? "nil"}
-                    </p>
-                    <p>
-                      <strong>Balance:</strong> ₹{trip?.balanceAmount ?? "nil"}
-                    </p>
-                    <p>
-                      <strong>TAC:</strong> ₹{trip?.tac ?? "nil"}
-                    </p>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Number of members *
+                    </label>
+                    <input
+                      type="number"
+                      name="persons"
+                      value={form.persons}
+                      onChange={handleChange}
+                      placeholder="1"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                      min={1}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Travel start date *
+                    </label>
+                    <input
+                      type="date"
+                      name="startDate"
+                      value={form.startDate}
+                      onChange={handleChange}
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
                   </div>
 
-                  {/* Special Note */}
-                  <p className="text-gray-600 text-sm">
-                    <strong>Special Note:</strong> {trip?.specialNote ?? "nil"}
-                  </p>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Travel end Date *
+                    </label>
+                    <input
+                      type="date"
+                      name="endDate"
+                      value={form.endDate}
+                      onChange={handleChange}
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Package amount (₹) *
+                    </label>
+                    <input
+                      type="text"
+                      name="amount"
+                      value={form.amount}
+                      onChange={handleChange}
+                      placeholder="Enter amount"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                      min={1}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Advance / Paid amount (₹) *
+                    </label>
+                    <input
+                      type="text"
+                      name="advanceAmount"
+                      value={form.advanceAmount}
+                      onChange={handleChange}
+                      placeholder="Enter amount"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                      min={1}
+                    />
+                  </div>
 
-                  {/* Actions */}
-                  <div className="flex justify-end gap-3 pt-3">
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Balance amount (₹) *
+                    </label>
+                    <input
+                      type="text"
+                      name="balanceAmount"
+                      value={form.amount - form.advanceAmount}
+                      onChange={handleChange}
+                      placeholder="Enter amount"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                      min={1}
+                      disabled={true}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">TAC (₹) *</label>
+                    <input
+                      type="text"
+                      name="tac"
+                      value={form.tac}
+                      onChange={handleChange}
+                      placeholder="Enter amount"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Balance cut-off date
+                    </label>
+                    <input
+                      type="date"
+                      name="balanceCutoffDate"
+                      value={form.balanceCutoffDate}
+                      onChange={handleChange}
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <label className="text-m text-gray-700">Special note</label>
+                    <textarea
+                      name="description"
+                      value={form.description}
+                      onChange={handleChange}
+                      placeholder="Add package session"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6 flex gap-3">
+                  {editIndex === null ? (
                     <button
-                      onClick={() => handleDeleteTrip(trip?._id)}
-                      className="text-red-600 hover:text-red-800 transition"
-                      title="Delete"
+                      onClick={handleAddTrip}
+                      className="bg-indigo-600 text-white px-6 py-2 rounded-lg shadow hover:bg-indigo-700"
                     >
-                      <FaTrash size={18} />
+                      <FaPlus className="inline mr-2" /> Add Package
                     </button>
-                    <div style={{ width: 5 }} />
-                    <button
-                      onClick={() => handleEditTrip(trip, index)}
-                      className="text-blue-600 hover:text-blue-800 transition"
-                      title="Edit"
-                    >
-                      <FaEdit size={20} />
-                    </button>
-                  </div>
+                  ) : (
+                    <>
+                      <button
+                        onClick={handleUpdateTrip}
+                        className="bg-green-600 text-white px-6 py-2 rounded-lg shadow hover:bg-green-700"
+                      >
+                        <FaCheck className="inline mr-2" /> Update Package
+                      </button>
+                      <button
+                        onClick={handleCancelEdit}
+                        className="bg-gray-300 text-gray-800 px-6 py-2 rounded-lg shadow hover:bg-gray-400"
+                      >
+                        <FaTimes className="inline mr-2" /> Cancel
+                      </button>
+                    </>
+                  )}
                 </div>
               </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
+
+              {/* Trips list */}
+              {offerData?.data?.packageCount > 0 && (
+                <h2 className="text-xl font-semibold mb-4 text-gray-900">
+                  Packages
+                </h2>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <AnimatePresence>
+                  {packageData?.data?.map((trip, index) => (
+                    <motion.div
+                      key={trip._id}
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 20 }}
+                      className="rounded-2xl shadow-lg overflow-hidden border bg-white hover:shadow-xl transition-all duration-300"
+                    >
+                      {/* Gradient Header */}
+                      <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-4">
+                        <h3 className="text-2xl font-bold text-white capitalize">
+                          {trip?.destination}
+                        </h3>
+                      </div>
+
+                      {/* Content */}
+                      <div className="p-5 space-y-4">
+                        {/* Two Column Details */}
+                        <div className="grid grid-cols-2 gap-3 text-sm text-gray-700">
+                          <p>
+                            <strong>Hotel:</strong> {trip?.hotels}
+                          </p>
+                          <p>
+                            <strong>Duration:</strong> {trip?.duration}
+                          </p>
+
+                          <p>
+                            <strong>Start Date:</strong>{" "}
+                            {trip?.travelStartDate
+                              ? new Date(
+                                  trip.travelStartDate
+                                ).toLocaleDateString("en-GB")
+                              : ""}
+                          </p>
+
+                          <p>
+                            <strong>End Date:</strong>{" "}
+                            {trip?.travelEndDate
+                              ? new Date(trip.travelEndDate).toLocaleDateString(
+                                  "en-GB"
+                                )
+                              : ""}
+                          </p>
+
+                          <p>
+                            <strong>Persons:</strong> {trip?.numberOfMembers}
+                          </p>
+
+                          <p>
+                            <strong>Balance Cutoff:</strong>{" "}
+                            {trip?.balanceCutoffDate
+                              ? new Date(
+                                  trip.balanceCutoffDate
+                                ).toLocaleDateString("en-GB")
+                              : "nil"}
+                          </p>
+                        </div>
+
+                        {/* Amount Section */}
+                        <div className="bg-gray-50 rounded-xl p-4 border text-sm text-gray-800 space-y-2">
+                          <p>
+                            <strong>Total Amount:</strong> ₹
+                            {trip?.packageAmount}
+                          </p>
+                          <p>
+                            <strong>Advance:</strong> ₹
+                            {trip?.advanceAmount ?? "nil"}
+                          </p>
+                          <p>
+                            <strong>Balance:</strong> ₹
+                            {trip?.balanceAmount ?? "nil"}
+                          </p>
+                          <p>
+                            <strong>TAC:</strong> ₹{trip?.tac ?? "nil"}
+                          </p>
+                        </div>
+
+                        {/* Special Note */}
+                        <p className="text-gray-600 text-sm">
+                          <strong>Special Note:</strong>{" "}
+                          {trip?.specialNote ?? "nil"}
+                        </p>
+
+                        {/* Actions */}
+                        <div className="flex justify-end gap-3 pt-3">
+                          <button
+                            onClick={() => handleDeleteTrip(trip?._id)}
+                            className="text-red-600 hover:text-red-800 transition"
+                            title="Delete"
+                          >
+                            <FaTrash size={18} />
+                          </button>
+                          <div style={{ width: 5 }} />
+                          <button
+                            onClick={() => handleEditTrip(trip, index)}
+                            className="text-blue-600 hover:text-blue-800 transition"
+                            title="Edit"
+                          >
+                            <FaEdit size={20} />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          )}
+
+          {activeTab === "referrals" && (
+            <motion.div
+              key="referrals"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {/* Referral Packages Section */}
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white rounded-2xl shadow-md p-8 mb-8 border"
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <FaUserFriends className="inline mr-2" />
+                    <h3 className="text-2xl font-semibold">
+                      Referral Packages
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-m text-gray-700">Guest Name *</label>
+                    <input
+                      type="text"
+                      name="guestName"
+                      value={referralForm.guestName}
+                      onChange={handleReferralChange}
+                      placeholder="Enter guest name"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Travel Date *
+                    </label>
+                    <input
+                      type="date"
+                      name="travelDate"
+                      value={referralForm.travelDate}
+                      onChange={handleReferralChange}
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-m text-gray-700">Package *</label>
+                    <input
+                      type="text"
+                      name="package"
+                      value={referralForm.package}
+                      onChange={handleReferralChange}
+                      placeholder="Enter package name"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Number of Members *
+                    </label>
+                    <input
+                      type="number"
+                      name="numberOfMembers"
+                      value={referralForm.numberOfMembers}
+                      onChange={handleReferralChange}
+                      placeholder="1"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                      min={1}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Contact Number *
+                    </label>
+                    <input
+                      type="tel"
+                      name="contactNumber"
+                      value={referralForm.contactNumber}
+                      onChange={handleReferralChange}
+                      placeholder="Enter contact number"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6 flex gap-3">
+                  {editReferralIndex === null ? (
+                    <button
+                      onClick={handleAddReferral}
+                      className="bg-indigo-600 text-white px-6 py-2 rounded-lg shadow hover:bg-indigo-700"
+                    >
+                      <FaPlus className="inline mr-2" /> Add Referral
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        onClick={handleUpdateReferral}
+                        className="bg-green-600 text-white px-6 py-2 rounded-lg shadow hover:bg-green-700"
+                      >
+                        <FaCheck className="inline mr-2" /> Update Referral
+                      </button>
+                      <button
+                        onClick={handleCancelReferralEdit}
+                        className="bg-gray-300 text-gray-800 px-6 py-2 rounded-lg shadow hover:bg-gray-400"
+                      >
+                        <FaTimes className="inline mr-2" /> Cancel
+                      </button>
+                    </>
+                  )}
+                </div>
+              </motion.div>
+
+              {/* Referral Packages List */}
+              {referralData?.data?.length > 0 && (
+                <>
+                  <h2 className="text-xl font-semibold mb-4 text-gray-900">
+                    Referral Packages
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <AnimatePresence>
+                      {referralData?.data?.map((referral, index) => (
+                        <motion.div
+                          key={referral._id || index}
+                          initial={{ opacity: 0, y: 16 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: 20 }}
+                          className="rounded-2xl shadow-lg overflow-hidden border bg-white hover:shadow-xl transition-all duration-300"
+                        >
+                          {/* Gradient Header */}
+                          <div className="bg-gradient-to-r from-blue-500 to-indigo-500 p-4">
+                            <h3 className="text-2xl font-bold text-white capitalize">
+                              {referral.guestName}
+                            </h3>
+                          </div>
+
+                          {/* Content */}
+                          <div className="p-5 space-y-3">
+                            <div className="text-sm text-gray-700 space-y-2">
+                              <p>
+                                <strong>Package:</strong> {referral.package}
+                              </p>
+                              <p>
+                                <strong>Travel Date:</strong>{" "}
+                                {new Date(
+                                  referral.travelDate
+                                ).toLocaleDateString("en-GB")}
+                              </p>
+                              <p>
+                                <strong>Members:</strong>{" "}
+                                {referral.numberOfMembers}
+                              </p>
+                              <p>
+                                <strong>Contact:</strong>{" "}
+                                {referral.contactNumber}
+                              </p>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex justify-end gap-3 pt-3 border-t">
+                              <button
+                                onClick={() =>
+                                  handleDeleteReferral(referral?._id)
+                                }
+                                className="text-red-600 hover:text-red-800 transition"
+                                title="Delete"
+                              >
+                                <FaTrash size={18} />
+                              </button>
+                              <div style={{ width: 5 }} />
+                              <button
+                                onClick={() =>
+                                  handleEditReferral(referral, index)
+                                }
+                                className="text-blue-600 hover:text-blue-800 transition"
+                                title="Edit"
+                              >
+                                <FaEdit size={20} />
+                              </button>
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
