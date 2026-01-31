@@ -8,14 +8,16 @@ import toast from "react-hot-toast";
 import { CiDiscount1 } from "react-icons/ci";
 import {
   FaCheck,
+  FaDownload,
   FaEdit,
+  FaEnvelope,
   FaPercentage,
   FaPlane,
   FaPlus,
   FaTimes,
   FaTrash,
-  FaWallet,
   FaUserFriends,
+  FaWallet,
 } from "react-icons/fa";
 import { FaSlideshare } from "react-icons/fa6";
 import {
@@ -29,7 +31,10 @@ import {
   updateDiscount,
   updatePackage,
   updateReferral,
+  useGetUserProfile,
+  useMailInvoice,
 } from "../api";
+import { baseUrl } from "../api/axios";
 
 export default function TripsPage() {
   const router = useRouter();
@@ -67,6 +72,12 @@ export default function TripsPage() {
     balanceAmount: "",
     balanceCutoffDate: "",
     tac: "",
+    guestId: "",
+    salesPerson: "",
+    numberOfRooms: "",
+    typeOfGroup: "",
+    transpotation: "",
+    meals: "",
   });
 
   // Referral form
@@ -77,6 +88,13 @@ export default function TripsPage() {
     numberOfMembers: "",
     contactNumber: "",
   });
+
+  const {
+    data: userData,
+    isLoading: isUserLoading,
+    isRefetching,
+    isError,
+  } = useGetUserProfile({});
 
   const {
     data: offerData,
@@ -143,6 +161,13 @@ export default function TripsPage() {
       resetReferralForm();
       refetchReferral();
       setEditReferralIndex(null);
+    },
+    onError: (error) => toast.error(error?.message),
+  });
+
+  const { mutate: mailInvoice } = useMailInvoice({
+    onSuccess: (data) => {
+      toast.success(data?.message);
     },
     onError: (error) => toast.error(error?.message),
   });
@@ -267,6 +292,12 @@ export default function TripsPage() {
       travelEndDate: newTrip?.endDate,
       specialNote: newTrip?.description,
       tac: newTrip?.tac,
+      guestId: newTrip?.guestId,
+      salesPerson: newTrip?.salesPerson,
+      numberOfRooms: newTrip?.numberOfRooms,
+      typeOfGroup: newTrip?.typeOfGroup,
+      transpotation: newTrip?.transpotation,
+      meals: newTrip?.meals,
     });
   };
 
@@ -296,8 +327,14 @@ export default function TripsPage() {
       advanceAmount: item?.advanceAmount,
       balanceAmount:
         item?.balanceAmount || item?.packageAmount - item?.advanceAmount,
-      balanceCutoffDate: item?.balanceCutoffDate,
+      balanceCutoffDate: item?.balanceCutoffDate?.split("T")[0],
       tac: item?.tac,
+      guestId: item?.guestId,
+      salesPerson: item?.salesPerson,
+      numberOfRooms: item?.numberOfRooms,
+      typeOfGroup: item?.typeOfGroup,
+      transpotation: item?.transpotation,
+      meals: item?.meals,
     });
     setActiveTab("packages");
     setTimeout(() => {
@@ -338,6 +375,12 @@ export default function TripsPage() {
       travelStartDate: newTrip?.startDate,
       travelEndDate: newTrip?.endDate,
       specialNote: newTrip?.description,
+      guestId: newTrip?.guestId,
+      salesPerson: newTrip?.salesPerson,
+      numberOfRooms: newTrip?.numberOfRooms,
+      typeOfGroup: newTrip?.typeOfGroup,
+      transpotation: newTrip?.transpotation,
+      meals: newTrip?.meals,
     });
   };
 
@@ -388,6 +431,12 @@ export default function TripsPage() {
       balanceAmount: "",
       balanceCutoffDate: "",
       tac: "",
+      guestId: "",
+      salesPerson: "",
+      numberOfRooms: "",
+      typeOfGroup: "",
+      transpotation: "",
+      meals: "",
     });
 
   const resetReferralForm = () =>
@@ -413,6 +462,18 @@ export default function TripsPage() {
       offerPercentage: offerPercentage,
       addAmountToWallet: walletAmount,
     });
+  };
+
+  const handleDownloadInvoice = (item) => {
+    // toast.success("Generating Invoice Please Wait");
+    // downloadInvoice({ id: item });
+    window.open(`${baseUrl}api/invoice/${item}`, "_blank");
+    toast.success("Downloaded Success");
+  };
+
+  const handleMailInvoices = (item) => {
+    toast.success("Sending email please wait..");
+    mailInvoice({ packageId: item });
   };
 
   if (loading) {
@@ -507,59 +568,68 @@ export default function TripsPage() {
         </div>
 
         {/* Offer Management big gradient card */}
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-purple-600 to-blue-500 text-white p-8 rounded-3xl shadow-2xl mb-8"
-        >
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <FaPercentage className="text-white text-2xl" />
-              <h2 className="text-2xl font-semibold">Offer Management</h2>
-            </div>
-            <div className="text-sm opacity-90">Promotions & wallet tools</div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="text-sm">Add Amount to Wallet (₹)</label>
-              <input
-                type="number"
-                value={walletAmount}
-                onChange={(e) => setWalletAmount(e.target.value)}
-                placeholder="Wallet Amount"
-                className="mt-2 p-3 w-full rounded-lg text-gray-900"
-                min={0}
-              />
-            </div>
-            <div>
-              <label className="text-sm">Offer (%)</label>
-              <input
-                type="number"
-                value={offerPercentage}
-                onChange={(e) => setOfferPercentage(e.target.value)}
-                placeholder="Discont Offer"
-                className="mt-2 p-3 w-full rounded-lg text-gray-900"
-                min={0}
-              />
-            </div>
+        {isUserLoading
+          ? null
+          : userData?.data?.role === "super-admin" && (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-gradient-to-r from-purple-600 to-blue-500 text-white p-8 rounded-3xl shadow-2xl mb-8"
+              >
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <FaPercentage className="text-white text-2xl" />
+                    <h2 className="text-2xl font-semibold">Offer Management</h2>
+                  </div>
+                  <div className="text-sm opacity-90">
+                    Promotions & wallet tools
+                  </div>
+                </div>
 
-            <div>
-              <label className="text-sm">Total Earnings from Client</label>
-              <div className="mt-2 p-3 rounded-lg bg-white/20 font-bold">{`₹${offerData?.data?.totalRevenue}`}</div>
-            </div>
-          </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div>
+                    <label className="text-sm">Add Amount to Wallet (₹)</label>
+                    <input
+                      type="number"
+                      value={walletAmount}
+                      onChange={(e) => setWalletAmount(e.target.value)}
+                      placeholder="Wallet Amount"
+                      className="mt-2 p-3 w-full rounded-lg text-gray-900"
+                      min={0}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm">Offer (%)</label>
+                    <input
+                      type="number"
+                      value={offerPercentage}
+                      onChange={(e) => setOfferPercentage(e.target.value)}
+                      placeholder="Discont Offer"
+                      className="mt-2 p-3 w-full rounded-lg text-gray-900"
+                      min={0}
+                    />
+                  </div>
 
-          <div className="mt-6">
-            <button
-              disabled={isPending}
-              onClick={handleSaveOffer}
-              className="px-6 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow hover:opacity-90"
-            >
-              Save Offer
-            </button>
-          </div>
-        </motion.div>
+                  <div>
+                    <label className="text-sm">
+                      Total Earnings from Client
+                    </label>
+                    <div className="mt-2 p-3 rounded-lg bg-white/20 font-bold">{`₹${offerData?.data?.totalRevenue}`}</div>
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  <button
+                    disabled={isPending}
+                    onClick={handleSaveOffer}
+                    className="px-6 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow hover:opacity-90"
+                  >
+                    Save Offer
+                  </button>
+                </div>
+              </motion.div>
+            )}
 
         {/* TABS */}
         <div className="mb-8">
@@ -670,13 +740,12 @@ export default function TripsPage() {
                       Number of members *
                     </label>
                     <input
-                      type="number"
+                      type="text"
                       name="persons"
                       value={form.persons}
                       onChange={handleChange}
-                      placeholder="1"
+                      placeholder="Number Of Members"
                       className="mt-2 p-3 border rounded-lg w-full"
-                      min={1}
                     />
                   </div>
                   <div>
@@ -701,6 +770,79 @@ export default function TripsPage() {
                       name="endDate"
                       value={form.endDate}
                       onChange={handleChange}
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">Guest Id</label>
+                    <input
+                      type="text"
+                      name="guestId"
+                      value={form.guestId}
+                      onChange={handleChange}
+                      placeholder="Guest Id"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Type Of Group
+                    </label>
+                    <input
+                      type="text"
+                      name="typeOfGroup"
+                      value={form.typeOfGroup}
+                      onChange={handleChange}
+                      placeholder="Type Of Group"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Number of rooms
+                    </label>
+                    <input
+                      type="number"
+                      name="numberOfRooms"
+                      value={form.numberOfRooms}
+                      onChange={handleChange}
+                      placeholder="1"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                      min={1}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Transpotation
+                    </label>
+                    <input
+                      type="text"
+                      name="transpotation"
+                      value={form.transpotation}
+                      onChange={handleChange}
+                      placeholder="Transpotation"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">Meals</label>
+                    <input
+                      type="text"
+                      name="meals"
+                      value={form.meals}
+                      onChange={handleChange}
+                      placeholder="Meals"
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">Sales Person</label>
+                    <input
+                      type="text"
+                      name="salesPerson"
+                      value={form.salesPerson}
+                      onChange={handleChange}
+                      placeholder="Sales Person"
                       className="mt-2 p-3 border rounded-lg w-full"
                     />
                   </div>
@@ -866,6 +1008,26 @@ export default function TripsPage() {
                           <p>
                             <strong>Persons:</strong> {trip?.numberOfMembers}
                           </p>
+                          <p>
+                            <strong>Type of group:</strong> {trip?.typeOfGroup}
+                          </p>
+                          <p>
+                            <strong>Number Of Rooms:</strong>{" "}
+                            {trip?.numberOfRooms}
+                          </p>
+                          <p>
+                            <strong>Guest Id:</strong> {trip?.guestId}
+                          </p>
+                          <p>
+                            <strong>Transportation:</strong>{" "}
+                            {trip?.transpotation}
+                          </p>
+                          <p>
+                            <strong>Meals:</strong> {trip?.meals}
+                          </p>
+                          <p>
+                            <strong>Sales Person:</strong> {trip?.salesPerson}
+                          </p>
 
                           <p>
                             <strong>Balance Cutoff:</strong>{" "}
@@ -895,15 +1057,70 @@ export default function TripsPage() {
                             <strong>TAC:</strong> ₹{trip?.tac ?? "nil"}
                           </p>
                         </div>
-
                         {/* Special Note */}
                         <p className="text-gray-600 text-sm">
                           <strong>Special Note:</strong>{" "}
                           {trip?.specialNote ?? "nil"}
                         </p>
+                        {/* Invoice Buttons */}
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: 16,
+                            marginTop: 20,
+                            marginBottom: 20,
+                          }}
+                        >
+                          <button
+                            onClick={() => handleDownloadInvoice(trip?._id)}
+                            style={{
+                              flex: 1,
+                              height: 38,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 8,
+                              borderRadius: 999,
+                              border: "1px solid #d1d5db",
+                              background: "#fff",
+                              color: "#374151",
+                              fontSize: 14,
+                              fontWeight: 500,
+                              boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <FaDownload size={16} />
+                            Download Invoice
+                          </button>
+
+                          <button
+                            onClick={() => handleMailInvoices(trip?._id)}
+                            style={{
+                              flex: 1,
+                              height: 38,
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              gap: 8,
+                              borderRadius: 999,
+                              border: "none",
+                              background:
+                                "linear-gradient(90deg, #3b82f6, #6366f1)",
+                              color: "#fff",
+                              fontSize: 14,
+                              fontWeight: 500,
+                              boxShadow: "0 4px 10px rgba(59,130,246,0.35)",
+                              cursor: "pointer",
+                            }}
+                          >
+                            <FaEnvelope size={16} />
+                            Mail Invoice
+                          </button>
+                        </div>
 
                         {/* Actions */}
-                        <div className="flex justify-end gap-3 pt-3">
+                        <div className="flex justify-end gap-8 pt-3">
                           <button
                             onClick={() => handleDeleteTrip(trip?._id)}
                             className="text-red-600 hover:text-red-800 transition"
@@ -911,7 +1128,7 @@ export default function TripsPage() {
                           >
                             <FaTrash size={18} />
                           </button>
-                          <div style={{ width: 5 }} />
+
                           <button
                             onClick={() => handleEditTrip(trip, index)}
                             className="text-blue-600 hover:text-blue-800 transition"

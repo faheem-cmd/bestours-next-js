@@ -211,13 +211,30 @@ export default function TravelerProfileBeautiful({ userData }) {
                         <div className="p-5 text-sm space-y-4">
                           <div className="grid grid-cols-2 gap-4">
                             <p>
-                              <b>Hotel:</b> {item?.hotels || "N/A"}
+                              <b>Guest Id:</b> {item?.guestId || "N/A"}
+                            </p>
+                            <p>
+                              <b>Type Of Group: </b>{" "}
+                              {item?.typeOfGroup || "N/A"}
+                            </p>
+                            <p>
+                              <b>Hotel: </b> {item?.hotels || "N/A"}
                             </p>
                             <p>
                               <b>Persons:</b> {item?.numberOfMembers || "N/A"}
                             </p>
                             <p>
-                              <b>Start:</b>{" "}
+                              <b>No of Rooms:</b> {item?.numberOfRooms || "N/A"}
+                            </p>
+                            <p>
+                              <b>Meals:</b> {item?.meals || "N/A"}
+                            </p>
+                            <p>
+                              <b>Transpotation:</b>
+                              {item?.transpotation || "N/A"}
+                            </p>
+                            <p>
+                              <b>Start Date:</b>{" "}
                               {item?.travelStartDate
                                 ? new Date(
                                     item.travelStartDate
@@ -225,7 +242,7 @@ export default function TravelerProfileBeautiful({ userData }) {
                                 : "N/A"}
                             </p>
                             <p>
-                              <b>End:</b>{" "}
+                              <b>End Date:</b>{" "}
                               {item?.travelEndDate
                                 ? new Date(
                                     item.travelEndDate

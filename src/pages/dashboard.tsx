@@ -130,8 +130,8 @@ export default function ProfilePage() {
       <Header onLogout={handleLogout} />
       {isUserLoading ? (
         <PageLoader />
-      ) : userData?.data?.isAdmin ? (
-        <AdminView />
+      ) : userData?.data?.role !== "customer" ? (
+        <AdminView userData={userData?.data} />
       ) : (
         <TravelerProfile userData={userData?.data} />
       )}

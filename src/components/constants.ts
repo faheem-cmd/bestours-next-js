@@ -25,7 +25,7 @@ export const INTERNATIONAL_PACKAGES = [
   },
   {
     country: "Singapore",
-    image_url: "https://wallpapercave.com/wp/wp14316269.jpg",
+    image_url: "https://wallpapercave.com/wp/wp2112991.jpg",
     description:
       "Singapore is a vibrant city-state that seamlessly blends Asian and Western cultures, offering a unique experience for visitors. The Gardens by the Bay, a stunning park featuring towering Supertrees and beautiful floral displays, is a must-visit attraction. The Marina Bay Sands, with its iconic rooftop SkyPark, offers breathtaking views of the city skyline. Sentosa Island, a popular resort destination, boasts theme parks like Universal Studios Singapore and S.E.A. Aquarium, as well as beautiful beaches and golf courses. The historic neighborhood of Chinatown offers a glimpse into Singapore's rich cultural heritage, with its colorful shophouses, street food, and traditional temples. With its efficient public transportation system, delicious food, and strict laws, Singapore is a safe and enjoyable destination for travelers. From food to fashion, Singapore has something for everyone.",
   },

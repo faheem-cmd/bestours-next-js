@@ -18,7 +18,7 @@ import {
   FaEdit,
 } from "react-icons/fa";
 
-export default function AdminView() {
+export default function AdminView({ userData }) {
   const router = useRouter();
   const { userRole } = useUserData();
 
@@ -34,6 +34,7 @@ export default function AdminView() {
     password: "",
     cardNumber: "",
     isAdmin: false,
+    address: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -44,7 +45,7 @@ export default function AdminView() {
     if (usersList) setUsers(usersList?.users);
   }, [usersList]);
 
-  const { mutate: signUp } = createUser({
+  const { mutate: signUp, isPending } = createUser({
     onSuccess: async (data) => {
       toast.success(data?.message);
       resetForm();
@@ -80,6 +81,7 @@ export default function AdminView() {
       password: "",
       cardNumber: "",
       isAdmin: false,
+      address: "",
     });
     setErrors({});
   };
@@ -152,8 +154,9 @@ export default function AdminView() {
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
-        isAdmin: !!form.isAdmin,
+        role: !!form.isAdmin ? "admin" : "customer",
         card_number: form?.cardNumber,
+        address: form?.address,
       });
     } else {
       signUp({
@@ -161,8 +164,9 @@ export default function AdminView() {
         email: form.email.trim(),
         phone: form.phone.trim(),
         password: form.password.trim(),
-        isAdmin: !!form.isAdmin,
+        role: !!form.isAdmin ? "admin" : "customer",
         card_number: form?.cardNumber,
+        address: form?.address,
       });
     }
   };
@@ -176,7 +180,8 @@ export default function AdminView() {
       phone: u.phone,
       cardNumber: u.card_number,
       password: "",
-      isAdmin: u.isAdmin,
+      isAdmin: u.role === "customer" ? false : true,
+      address: u?.address,
     });
   };
 
@@ -220,7 +225,7 @@ export default function AdminView() {
             <div>
               <p className="text-gray-500 text-sm">Total Customers</p>
               <h2 className="text-2xl font-bold">
-                {users?.filter((item) => item?.isAdmin === false)?.length}
+                {users?.filter((item) => item?.role === "customer")?.length}
               </h2>
             </div>
           </motion.div>
@@ -294,6 +299,14 @@ export default function AdminView() {
                 }
               />
               {errors.card && <p className="error">{errors.card}</p>}
+
+              <textarea
+                className="input-box2"
+                placeholder="Enter address"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+
               {!selectedUserId && (
                 <>
                   <div className="flex items-center w-full border border-gray-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-indigo-500 transition input-box">
@@ -322,20 +335,49 @@ export default function AdminView() {
                 </>
               )}
 
-              <label className="flex items-center gap-2 text-sm mt-3">
-                <input
-                  type="checkbox"
-                  checked={form.isAdmin}
-                  onChange={(e) =>
-                    setForm({ ...form, isAdmin: e.target.checked })
-                  }
-                />
-                Admin user
-              </label>
-
-              <button className="btn-primary w-full mt-3">
-                {selectedUserId ? "Update User" : "Create User"}
+              {userData?.role === "super-admin" && (
+                <label className="flex items-center gap-2 text-sm mt-3">
+                  <input
+                    type="checkbox"
+                    checked={form.isAdmin}
+                    onChange={(e) =>
+                      setForm({ ...form, isAdmin: e.target.checked })
+                    }
+                  />
+                  Admin user
+                </label>
+              )}
+              <button
+                className="btn-primary w-full mt-3 flex items-center justify-center"
+                disabled={isPending}
+              >
+                {isPending ? (
+                  <svg
+                    className="animate-spin h-5 w-5 text-white"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                      fill="none"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    />
+                  </svg>
+                ) : selectedUserId ? (
+                  "Update User"
+                ) : (
+                  "Create User"
+                )}
               </button>
+
               {selectedUserId && (
                 <button
                   className="btn-secondary w-full mt-3"
@@ -397,17 +439,18 @@ export default function AdminView() {
 
                       <button
                         onClick={() =>
-                          !u?.isAdmin && router.push(`/trips?user=${u._id}`)
+                          u?.role === "customer" &&
+                          router.push(`/trips?user=${u._id}`)
                         }
-                        disabled={u?.isAdmin}
+                        disabled={u?.role !== "customer"}
                         className={`action-btn w-20 text-white py-2 rounded 
     ${
-      u?.isAdmin
+      u?.role !== "customer"
         ? "bg-gray-500 cursor-not-allowed opacity-60"
         : "bg-green-500 hover:bg-green-600"
     }`}
                       >
-                        {u?.isAdmin ? "Admin" : "View"}
+                        {u?.role !== "customer" ? "Admin" : "View"}
                       </button>
 
                       {/* EDIT */}
@@ -452,6 +495,17 @@ export default function AdminView() {
           outline: none;
           transition: 0.2s;
         }
+        .input-box2 {
+          width: 100%;
+          padding: 14px;
+          min-height: 110px;
+          border: 1px solid #e5e7eb;
+          border-radius: 12px;
+          outline: none;
+          transition: 0.2s;
+          resize: none; /* optional */
+        }
+
         .input-box:focus {
           border-color: #7c3aed;
           box-shadow: 0 0 0 3px #7c3aed30;

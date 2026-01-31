@@ -4,11 +4,13 @@ interface ErrorResponseType {
   errors: string;
   message: string;
 }
+// export const baseUrl =  "https://bestours-api-psi.vercel.app/"
+export const baseUrl = "http://localhost:8000/";
 
 const DEFAULT_ERROR_NOTIFICATION = "Something went wrong!";
 const AxiosInstance = axios.create({
-  baseURL: "https://bestours-api-psi.vercel.app/",
-  // baseURL: "https://bestours-api.onrender.com/",
+  // baseURL: "https://bestours-api-psi.vercel.app/",
+  baseURL: baseUrl,
 });
 
 axios.defaults.headers.common["Accept"] = "application/json";

@@ -298,3 +298,19 @@ export const updateReferral = createMutation<any, any, any, any>({
     }
   },
 });
+
+export const useMailInvoice = createMutation<any, any, any, any>({
+  mutationFn: async (variables) => {
+    try {
+      const response = await AxiosInstance.post(
+        `api/invoice/send-mail`,
+        variables
+      );
+      return response.data;
+    } catch (error: any) {
+      let message = error?.message;
+      let errorDisc = error?.errorDisc;
+      throw { message, errorDisc };
+    }
+  },
+});
