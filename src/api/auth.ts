@@ -30,7 +30,11 @@ export const getAllUsers = createQuery<any, any, AxiosError>({
   queryKey: ["users"],
   fetcher: async (params: any) => {
     try {
-      const response = await AxiosInstance.get(`api/users/`);
+      const response = await AxiosInstance.get(
+        `api/users?page=${params?.page}&limit=${params.search ? 10000000 : 10}${
+          params?.search ? `&search=${params.search}` : ""
+        }`
+      );
       return response.data;
     } catch (error) {
       throw error;
@@ -311,6 +315,22 @@ export const useMailInvoice = createMutation<any, any, any, any>({
       let message = error?.message;
       let errorDisc = error?.errorDisc;
       throw { message, errorDisc };
+    }
+  },
+});
+
+export const getUpcomingPackages = createQuery<any, any, AxiosError>({
+  queryKey: ["upcomingPackages"],
+  fetcher: async (params: any) => {
+    try {
+      const response = await AxiosInstance.get(
+        `api/upcoming?page=${params?.page}&limit=${
+          params.search ? 10000000 : 10
+        }${params?.search ? `&search=${params.search}` : ""}`
+      );
+      return response.data;
+    } catch (error) {
+      throw error;
     }
   },
 });

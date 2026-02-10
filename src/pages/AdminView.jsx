@@ -3,7 +3,13 @@
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createUser, deleteUser, getAllUsers, updateProfile } from "../api";
+import {
+  createUser,
+  deleteUser,
+  getAllUsers,
+  getUpcomingPackages,
+  updateProfile,
+} from "../api";
 import { useUserData } from "../store/auth";
 import toast from "react-hot-toast";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -23,9 +29,19 @@ export default function AdminView({ userData }) {
   const { userRole } = useUserData();
 
   const [activeTab, setActiveTab] = useState("users");
+  const LIMIT = 10;
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [currentPageUpcoming, setCurrentPageUpcoming] = useState(1);
+  const [totalPagesUpcoming, setTotalPagesUpcoming] = useState(1);
+  const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState([]);
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchQueryUpcoming, setSearchQueryUpcoming] = useState("");
+  const [upcomingData, setUpcomingData] = useState([]);
+
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     name: "",
@@ -39,11 +55,32 @@ export default function AdminView({ userData }) {
 
   const [errors, setErrors] = useState({});
 
-  const { data: usersList, refetch: refetchUsers } = getAllUsers();
+  const { data: usersList, refetch: refetchUsers } = getAllUsers({
+    variables: { page: searchQuery ? 1 : currentPage, search: searchQuery },
+  });
+
+  const { data: upcomingDetails } = getUpcomingPackages({
+    variables: {
+      page: searchQueryUpcoming ? 1 : currentPageUpcoming,
+      search: searchQueryUpcoming,
+    },
+  });
 
   useEffect(() => {
-    if (usersList) setUsers(usersList?.users);
+    if (usersList) {
+      setUsers(usersList?.data);
+      setCurrentPage(usersList?.currentPage || 1);
+      setTotalPages(usersList?.totalPages || 1);
+    }
   }, [usersList]);
+
+  useEffect(() => {
+    if (upcomingDetails) {
+      setUpcomingData(upcomingDetails?.data);
+      setCurrentPageUpcoming(upcomingDetails?.currentPage || 1);
+      setTotalPagesUpcoming(upcomingDetails?.totalPages || 1);
+    }
+  }, [upcomingDetails]);
 
   const { mutate: signUp, isPending } = createUser({
     onSuccess: async (data) => {
@@ -395,92 +432,286 @@ export default function AdminView({ userData }) {
             animate={{ opacity: 1, x: 0 }}
             className="lg:col-span-2 bg-white rounded-3xl shadow-xl p-6 border"
           >
-            <div className="flex justify-between mb-4">
-              <div className="relative w-72">
-                <FaSearch className="absolute left-3 top-3 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search users..."
-                  className="pl-10 input-box"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </div>
+            {/* TABS */}
+            <div className="flex gap-3 mb-6">
+              <button
+                onClick={() => setActiveTab("users")}
+                className={`px-5 py-2 rounded-full text-sm font-medium
+        ${
+          activeTab === "users"
+            ? "bg-indigo-600 text-white"
+            : "bg-gray-100 text-gray-600"
+        }`}
+              >
+                All Users
+              </button>
+
+              <button
+                onClick={() => setActiveTab("trips")}
+                className={`px-5 py-2 rounded-full text-sm font-medium
+        ${
+          activeTab === "trips"
+            ? "bg-indigo-600 text-white"
+            : "bg-gray-100 text-gray-600"
+        }`}
+              >
+                Upcoming Trips
+              </button>
             </div>
 
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b text-left bg-gray-50">
-                  <th className="py-3 px-2">Join Date</th>
-                  <th className="py-3 px-2">Name</th>
-                  <th>Email</th>
-                  <th>Phone</th>
-                  <th>Bestaro Card</th>
-                  <th className="text-center">Actions</th>
-                </tr>
-              </thead>
+            {activeTab === "users" ? (
+              <>
+                <div className="flex justify-between mb-4">
+                  <div className="relative w-72">
+                    <FaSearch className="absolute left-3 top-3 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Search users..."
+                      className="pl-10 input-box"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </div>
+                </div>
 
-              <tbody>
-                {filteredUsers.map((u) => (
-                  <motion.tr
-                    key={u._id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="border-b hover:bg-gray-50"
-                  >
-                    <td>{new Date(u.createdAt).toLocaleDateString("en-GB")}</td>
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-left bg-gray-50">
+                      <th className="py-3">Join Date</th>
+                      <th className="py-3 px-2">Name</th>
+                      <th>Email</th>
+                      <th>Phone</th>
+                      <th>Bestaro Card</th>
+                      <th className="text-center">Actions</th>
+                    </tr>
+                  </thead>
 
-                    <td className="py-3 px-2">{u.name}</td>
-                    <td>{u.email}</td>
-                    <td>{u.phone}</td>
-                    <td>{u.card_number || "nil"}</td>
-                    <td className="text-center flex items-center justify-center gap-3 py-2">
-                      {/* VIEW */}
+                  <tbody>
+                    {users?.map((u) => (
+                      <motion.tr
+                        key={u._id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="border-b hover:bg-gray-50"
+                      >
+                        <td>
+                          {new Date(u.createdAt).toLocaleDateString("en-GB")}
+                        </td>
 
-                      <button
-                        onClick={() =>
-                          u?.role === "customer" &&
-                          router.push(`/trips?user=${u._id}`)
-                        }
-                        disabled={u?.role !== "customer"}
-                        className={`action-btn w-20 text-white py-2 rounded 
+                        <td className="py-3 px-2">{u.name}</td>
+                        <td>{u.email}</td>
+                        <td>{u.phone}</td>
+                        <td>{u.card_number || "nil"}</td>
+                        <td className="text-center flex items-center justify-center gap-3 py-2">
+                          {/* VIEW */}
+
+                          <button
+                            onClick={() =>
+                              u?.role === "customer" &&
+                              router.push(`/trips?user=${u._id}`)
+                            }
+                            disabled={u?.role !== "customer"}
+                            className={`action-btn w-20 text-white py-2 rounded 
     ${
       u?.role !== "customer"
         ? "bg-gray-500 cursor-not-allowed opacity-60"
         : "bg-green-500 hover:bg-green-600"
     }`}
-                      >
-                        {u?.role !== "customer" ? "Admin" : "View"}
-                      </button>
+                          >
+                            {u?.role !== "customer" ? "Admin" : "View"}
+                          </button>
 
-                      {/* EDIT */}
+                          {/* EDIT */}
+                          <button
+                            onClick={() => handleEdit(u._id)}
+                            className="action-btn bg-blue-500"
+                          >
+                            <FaEdit />
+                          </button>
+
+                          {/* DELETE */}
+                          <button
+                            onClick={() => deleteUer({ userId: u._id })}
+                            className="action-btn bg-red-600"
+                          >
+                            <FaTrash />
+                          </button>
+                        </td>
+                      </motion.tr>
+                    ))}
+
+                    {users?.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan="4"
+                          className="py-6 text-center text-gray-500"
+                        >
+                          No users found
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+                <div className="flex justify-between items-center mt-6">
+                  <span className="text-sm text-gray-500">
+                    Page {currentPage} of {totalPages}
+                  </span>
+
+                  <div className="flex gap-2">
+                    <button
+                      disabled={currentPage === 1}
+                      onClick={() => setCurrentPage((p) => p - 1)}
+                      className="px-4 py-2 border rounded disabled:opacity-50"
+                    >
+                      Prev
+                    </button>
+
+                    {[...Array(totalPages)].map((_, i) => (
                       <button
-                        onClick={() => handleEdit(u._id)}
-                        className="action-btn bg-blue-500"
+                        key={i}
+                        onClick={() => setCurrentPage(i + 1)}
+                        className={`px-4 py-2 border rounded
+      ${
+        currentPage === i + 1
+          ? "bg-indigo-600 text-white border-indigo-600"
+          : ""
+      }
+    `}
                       >
-                        <FaEdit />
+                        {i + 1}
                       </button>
+                    ))}
 
-                      {/* DELETE */}
+                    <button
+                      disabled={currentPage === totalPages}
+                      onClick={() => setCurrentPage((p) => p + 1)}
+                      className="px-4 py-2 border rounded disabled:opacity-50"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between mb-4">
+                  <div className="relative w-72">
+                    <FaSearch className="absolute left-3 top-3 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Search ..."
+                      className="pl-10 input-box"
+                      value={searchQueryUpcoming}
+                      onChange={(e) => setSearchQueryUpcoming(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b bg-gray-50">
+                      <th className="py-3 px-2 text-center">No</th>
+                      <th className="py-3 px-2 text-center">Travel Date</th>
+                      <th className="text-left">Guest Name</th>
+                      <th className="text-left">Destination</th>
+                      <th className="text-left">sales Person</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {upcomingData?.map((u, index) => (
+                      <motion.tr
+                        key={u._id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="border-b hover:bg-gray-50"
+                      >
+                        <td className="text-center">
+                          {(currentPageUpcoming - 1) * upcomingDetails?.limit +
+                            index +
+                            1}
+                        </td>
+                        <td className="text-center">
+                          {new Date(u?.travelStartDate).toLocaleDateString(
+                            "en-GB"
+                          )}
+                        </td>
+
+                        <td className="py-3 px-2 text-left">
+                          {u?.customerName}
+                        </td>
+                        <td className="text-left">{u?.destination}</td>
+                        <td className="text-left">{u?.salesPerson}</td>
+                        <td className="text-center flex items-center justify-center gap-3 py-2">
+                          {/* VIEW */}
+                          {/* 
+                          <button
+                            onClick={() =>
+                              u?.role === "customer" &&
+                              router.push(`/trips?user=${u.userId}`)
+                            }
+                            className={`action-btn w-20 text-white py-2 rounded 
+    ${"bg-green-500 hover:bg-green-600"}`}
+                          >
+                            {"View"}
+                          </button> */}
+                        </td>
+                      </motion.tr>
+                    ))}
+
+                    {upcomingData?.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan="4"
+                          className="py-6 text-center text-gray-500"
+                        >
+                          No users found
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+                <div className="flex justify-between items-center mt-6">
+                  <span className="text-sm text-gray-500">
+                    Page {currentPageUpcoming} of {totalPagesUpcoming}
+                  </span>
+
+                  <div className="flex gap-2">
+                    <button
+                      disabled={currentPageUpcoming === 1}
+                      onClick={() => setCurrentPageUpcoming((p) => p - 1)}
+                      className="px-4 py-2 border rounded disabled:opacity-50"
+                    >
+                      Prev
+                    </button>
+
+                    {[...Array(totalPagesUpcoming)].map((_, i) => (
                       <button
-                        onClick={() => deleteUer({ userId: u._id })}
-                        className="action-btn bg-red-600"
+                        key={i}
+                        onClick={() => setCurrentPageUpcoming(i + 1)}
+                        className={`px-4 py-2 border rounded
+      ${
+        currentPageUpcoming === i + 1
+          ? "bg-indigo-600 text-white border-indigo-600"
+          : ""
+      }
+    `}
                       >
-                        <FaTrash />
+                        {i + 1}
                       </button>
-                    </td>
-                  </motion.tr>
-                ))}
+                    ))}
 
-                {filteredUsers.length === 0 && (
-                  <tr>
-                    <td colSpan="4" className="py-6 text-center text-gray-500">
-                      No users found
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                    <button
+                      disabled={currentPageUpcoming === totalPagesUpcoming}
+                      onClick={() => setCurrentPageUpcoming((p) => p + 1)}
+                      className="px-4 py-2 border rounded disabled:opacity-50"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
           </motion.div>
         </section>
       </div>

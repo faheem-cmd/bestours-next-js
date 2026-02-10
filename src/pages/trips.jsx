@@ -35,6 +35,7 @@ import {
   useMailInvoice,
 } from "../api";
 import { baseUrl } from "../api/axios";
+import { queryClient } from "../api/APIProvider";
 
 export default function TripsPage() {
   const router = useRouter();
@@ -129,6 +130,7 @@ export default function TripsPage() {
       resetForm();
       await refetchOffer();
       await refetchPackage();
+      queryClient.invalidateQueries({ queryKey: ["upcomingPackages"] });
       toast.success(data?.message);
     },
     onError: (error) => toast.error(error?.message),
@@ -151,6 +153,7 @@ export default function TripsPage() {
       refetchOffer();
       refetchPackage();
       setEditIndex(null);
+      queryClient.invalidateQueries({ queryKey: ["upcomingPackages"] });
     },
     onError: (error) => toast.error(error?.message),
   });
@@ -176,6 +179,7 @@ export default function TripsPage() {
     onSuccess: () => {
       refetchOffer();
       refetchPackage();
+      queryClient.invalidateQueries({ queryKey: ["upcomingPackages"] });
     },
     onError: (error) => toast.error(error?.message),
   });
@@ -770,6 +774,7 @@ export default function TripsPage() {
                       name="endDate"
                       value={form.endDate}
                       onChange={handleChange}
+                      min={form.startDate}
                       className="mt-2 p-3 border rounded-lg w-full"
                     />
                   </div>
