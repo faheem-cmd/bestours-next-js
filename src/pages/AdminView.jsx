@@ -614,7 +614,7 @@ export default function AdminView({ userData }) {
                       <th className="py-3 px-2 text-center">Travel Date</th>
                       <th className="text-left">Guest Name</th>
                       <th className="text-left">Destination</th>
-                      <th className="text-left">sales Person</th>
+                      <th className="text-left">Sales Person</th>
                     </tr>
                   </thead>
 
