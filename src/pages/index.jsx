@@ -13,6 +13,7 @@ import { Banner } from "../components/Banner";
 import { Footer } from "../components/Footer";
 import HeroSection from "../components/HeroSection";
 import TourismCard from "../components/TourismCard";
+import { FeaturedCollections } from "../components/FeaturedCollections";
 import card3 from "../components/Layout/card3.png";
 import {
   DOMESTIC_PACKAGES,
@@ -110,6 +111,7 @@ export default function Home() {
             packageName={"DOMESTIC PACKAGES"}
             data={DOMESTIC_PACKAGES}
           />
+          <FeaturedCollections />
 
           <div className="flex justify-center mt-10" id="target-section">
             {/* <button className="text-white text-base font-medium bg-gradient-to-r from-blue-500 to-purple-500 hover:from-ourple-500 hover:to-blue-500 py-3 px-20 w-full sm:w-auto rounded-full transition-all duration-300 mt-10">

@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiPhoneCall, FiLogIn, FiMail } from "react-icons/fi";
 import toast from "react-hot-toast";
@@ -126,6 +126,7 @@ export const MainLayout = ({ children }) => {
   const [showLogin, setShowLogin] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const [showTopBar, setShowTopBar] = useState(true);
   const [userName, setUserName] = useState(null);
   const [password, setPassWord] = useState(null);
@@ -273,90 +274,126 @@ export const MainLayout = ({ children }) => {
     signIn({ email: userName, password: password });
   };
 
+  // Handle smooth redirection to home
+  const [isNavigating, setIsNavigating] = useState(false);
+  const handleHomeClick = (e) => {
+    e.preventDefault();
+    setIsNavigating(true);
+    // Snappier transition (200ms instead of 400ms)
+    setTimeout(() => {
+      router.push("/");
+    }, 200);
+  };
+
+  useEffect(() => {
+    // Reset navigation state when route changes (new page mounts)
+    setIsNavigating(false);
+  }, [router]);
+
   return (
     <>
-      {/* Navbar */}
-      <motion.div
-        initial={{ y: 0 }}
-        animate={{ y: showTopBar ? 0 : -50 }}
-        transition={{ duration: 0.4 }}
-        className="fixed top-0 w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 transition-all duration-300 text-white text-sm z-50 flex items-center justify-between px-4 sm:px-10 py-2"
-      >
-        <div className="flex items-center gap-4">
-          <a
-            href="tel:+91 9778392081"
-            className="flex items-center gap-2 hover:opacity-90"
+      {/* Page Transition Overlay */}
+      <AnimatePresence>
+        {isNavigating && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="fixed inset-0 bg-white z-[9999] flex items-center justify-center"
           >
-            <FiPhoneCall />
-            +91 9778392081
-          </a>
-        </div>
-        <div className="flex items-center gap-4">
-          <a
-            href="mailto:plan@bestours.in"
-            className="flex items-center gap-2 hover:opacity-90 transition"
-          >
-            <FiMail />
-            <span>plan@bestours.in</span>
-          </a>
-
-          <a
-            href="https://www.instagram.com/bestourplanners?igsh=MWhnemc2dngxN3dlYg=="
-            className="hover:opacity-80 transition"
-          >
-            <FaInstagram />
-          </a>
-        </div>
-      </motion.div>
-      {/* Top green contact bar */}
-      {/* White navbar just below the green bar */}
-      <nav
-        className={`fixed w-full z-40 px-4 py-3 flex items-center justify-between transition-all duration-300 ${
-          scrolled
-            ? "bg-white shadow-md"
-            : "bg-white/80 backdrop-blur-md shadow-none"
-        }`}
-        style={{
-          top: showTopBar ? "40px" : "0px",
-          transition: "top 0.4s ease",
-        }}
-      >
-        {/* Logo */}
-        <div className="flex items-center">
-          <img
-            src="/logo.png"
-            alt="Logo"
-            className="h-10 w-auto"
-            onClick={() => router.replace("/")}
-          />
-          <div style={{ width: 30, height: 60 }}></div>
-        </div>
-
-        {/* Buttons */}
-        <div className="flex items-center space-x-4">
-          <button
-            className="gradient-border-btn"
-            onClick={() => setShowLogin(true)}
-          >
-            <span className="login-text">Login</span>{" "}
-          </button>
-          <style jsx>
-            {
-              ".gradient-border-btn { background: linear-gradient( to right, #3b82f6, #8b5cf6 ); /* same gradient */ border: none; padding: 1.5px; /* thin gradient border */ border-radius: 9999px; /* full pill shape */ cursor: pointer; display: inline-block; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* match shadow-md */ transition: all 0.3s ease; } .gradient-border-btn:hover { opacity: 0.9; /* subtle hover effect like Tailwind */ } .gradient-border-btn .login-text { display: block; background-color: #fff; /* white inner pill */ color: #8b5cf6; /* purple text matching gradient start */ font-weight: 600; /* font-medium */ font-size: 16px; /* text-base ~ Tailwind */ padding: 6px 20px; /* match px-5 py-2 */ border-radius: 9999px; text-align: center; min-width: 80px; /* optional: make width consistent */ }"
-            }
-          </style>
-          {/* <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowLogin(true)}
-              className="px-5 py-2 rounded-full text-white text-base font-medium bg-gradient-to-r from-purple-500 to-blue-500 hover:from-blue-500 hover:to-purple-500 shadow-md transition-all"
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="flex flex-col items-center"
             >
-              Book Now
-            </button>
-          </div> */}
+              <img src="/logo.png" alt="Loading" className="h-16 w-auto animate-pulse" />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <motion.header
+        initial={{ y: 0 }}
+        animate={{ y: showTopBar ? 0 : -40 }}
+        transition={{ duration: 0.4 }}
+        className="fixed top-0 w-full z-50 flex flex-col overflow-x-hidden"
+      >
+        {/* Top Contact Bar */}
+        <div className="w-full h-[40px] shrink-0 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 transition-all duration-300 text-white text-[10px] sm:text-xs md:text-sm flex items-center justify-between px-4 sm:px-10 py-2">
+          <div className="flex items-center gap-4">
+            <a
+              href="tel:+91 9778392081"
+              className="flex items-center gap-1 sm:gap-2 hover:opacity-90 whitespace-nowrap"
+            >
+              <FiPhoneCall className="text-xs sm:text-sm" />
+              <span>+91 9778392081</span>
+            </a>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-6">
+            <a
+              href="mailto:plan@bestours.in"
+              className="flex items-center gap-1 sm:gap-2 hover:opacity-90 transition whitespace-nowrap"
+            >
+              <FiMail className="text-xs sm:text-sm" />
+              <span>plan@bestours.in</span>
+            </a>
+
+            <a
+              href="https://www.instagram.com/bestourplanners?igsh=MWhnemc2dngxN3dlYg=="
+              className="hover:opacity-80 transition shrink-0"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <FaInstagram className="text-xs sm:text-sm" />
+            </a>
+          </div>
         </div>
-      </nav>
+
+        {/* White Navbar */}
+        <nav
+          className={`w-full px-4 py-3 flex items-center justify-between transition-all duration-300 ${scrolled
+            ? "bg-white shadow-md relative z-40"
+            : "bg-white/80 backdrop-blur-md shadow-none relative z-40"
+            }`}
+        >
+          {/* Logo */}
+          <div className="flex items-center">
+            <img
+              src="/logo.png"
+              alt="Logo"
+              className="h-10 w-auto cursor-pointer hover:scale-105 transition-transform"
+              onClick={handleHomeClick}
+            />
+          </div>
+
+          {/* Buttons */}
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            <button
+              className="gradient-border-btn"
+              onClick={() => setShowLogin(true)}
+            >
+              <span className="login-text">Login</span>{" "}
+            </button>
+            <style jsx>
+              {
+                ".gradient-border-btn { background: linear-gradient( to right, #3b82f6, #8b5cf6 ); /* same gradient */ border: none; padding: 1.5px; /* thin gradient border */ border-radius: 9999px; /* full pill shape */ cursor: pointer; display: inline-block; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* match shadow-md */ transition: all 0.3s ease; } .gradient-border-btn:hover { opacity: 0.9; /* subtle hover effect like Tailwind */ } .gradient-border-btn .login-text { display: block; background-color: #fff; /* white inner pill */ color: #8b5cf6; /* purple text matching gradient start */ font-weight: 600; /* font-medium */ font-size: 14px; /* match text-sm */ padding: 4px 16px; /* slightly smaller padding on mobile */ border-radius: 9999px; text-align: center; min-width: 70px; /* optional: make width consistent */ } @media (min-width: 640px) { .gradient-border-btn .login-text { font-size: 16px; padding: 6px 20px; min-width: 80px; } }"
+              }
+            </style>
+          </div>
+        </nav>
+      </motion.header>
       {/* Main content with padding top to avoid content behind navbar */}
-      <div className="pt-20">{children}</div>
+      <motion.div
+        key={pathname}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: "easeOut" }}
+        className="pt-24 lg:pt-[104px] w-full overflow-x-hidden"
+      >
+        {children}
+      </motion.div>
       {/* Bottom navigation bar for mobile */}
       <BottomBar onClick={() => setIsOpen(true)} />
       {/* Floating Call Button on Mobile */}

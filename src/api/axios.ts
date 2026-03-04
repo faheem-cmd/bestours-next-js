@@ -4,8 +4,8 @@ interface ErrorResponseType {
   errors: string;
   message: string;
 }
-// export const baseUrl =  "https://bestours-api-psi.vercel.app/"
-export const baseUrl = "https://bestours-api-beta.vercel.app/";
+// export const baseUrl = "http://localhost:8000/"
+export const baseUrl = "https://bestours-api-kappa.vercel.app/";
 
 const DEFAULT_ERROR_NOTIFICATION = "Something went wrong!";
 const AxiosInstance = axios.create({

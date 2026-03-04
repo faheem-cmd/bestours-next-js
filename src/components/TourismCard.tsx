@@ -22,7 +22,7 @@ const TourismCard = () => {
     <div className="flex justify-center px-4 py-10">
       <motion.div
         ref={ref}
-        className="flex flex-col-reverse md:flex-row-reverse items-center max-w-6xl w-full bg-white/30 backdrop-blur-lg rounded-3xl shadow-2xl p-8 md:p-12 gap-10 md:gap-20"
+        className="flex flex-col-reverse md:flex-row-reverse items-center max-w-6xl w-full bg-white/30 backdrop-blur-lg rounded-3xl shadow-2xl p-6 sm:p-8 md:p-12 gap-8 md:gap-20 overflow-hidden"
         initial={{ opacity: 0, y: 50 }}
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.6, ease: "easeOut" }}

@@ -30,31 +30,34 @@ export const MainHero = () => {
   }, []);
 
   return (
-    <section className="relative flex items-center justify-center min-h-[90vh] bg-center bg-cover overflow-hidden">
+    <section className="relative w-full flex items-center justify-center min-h-[500px] md:min-h-[80vh] lg:min-h-[90vh] bg-center bg-cover overflow-hidden">
       {/* Crossfade Background */}
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 w-full h-full">
         <AnimatePresence mode="popLayout">
           <motion.div
             key={backgroundImages[bgIndex]}
-            className="absolute inset-0 bg-center"
+            className="absolute inset-0 w-full h-full bg-center"
             style={{
               backgroundImage: `url(${backgroundImages[bgIndex]})`,
               backgroundColor: "rgba(0,0,0,0.2)",
               backgroundSize: "cover",
-              backgroundBlendMode: "multiply", // or 'overlay'
+              backgroundPosition: "center",
+              backgroundBlendMode: "multiply",
               opacity: 1,
-              top: "8%",
             }}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: "easeInOut" }}
+            initial={{ opacity: 0, scale: 1 }}
+            animate={{ opacity: 1, scale: 1.1 }}
+            exit={{ opacity: 0, scale: 1.2 }}
+            transition={{
+              opacity: { duration: 1.2, ease: "easeInOut" },
+              scale: { duration: 5, ease: "linear" }
+            }}
           />
         </AnimatePresence>
       </div>
 
       {/* Darker Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/70 to-black/40" />
+      <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-black/90 via-black/70 to-black/40" />
 
       {/* Floating Lights */}
       <motion.div
@@ -69,20 +72,20 @@ export const MainHero = () => {
       />
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between w-full px-6 md:px-20 py-20 gap-10">
+      <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between w-full px-6 md:px-20 py-16 md:py-20 gap-10">
         {/* Left Text */}
         <motion.div
-          className="text-white w-full lg:w-1/2"
+          className="text-white w-full lg:w-1/2 flex flex-col items-start text-left"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1 }}
         >
-          <h1 className="text-5xl md:text-7xl font-extrabold leading-tight drop-shadow-lg">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold leading-tight drop-shadow-lg">
             Your Journey <br />
             <span className="text-cyan-300">Begins Here</span>
           </h1>
 
-          <p className="mt-4 text-lg md:text-xl text-gray-200 max-w-lg">
+          <p className="mt-4 text-base sm:text-lg md:text-xl text-gray-200 max-w-lg">
             Discover breathtaking destinations and plan your next adventure with
             ease.
           </p>
@@ -97,15 +100,23 @@ export const MainHero = () => {
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              animate={{
+                scale: [1, 1.02, 1],
+                boxShadow: ["0 0 0px rgba(0,255,255,0)", "0 0 15px rgba(0,255,255,0.3)", "0 0 0px rgba(0,255,255,0)"]
+              }}
+              transition={{
+                scale: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                boxShadow: { duration: 3, repeat: Infinity, ease: "easeInOut" }
+              }}
               onClick={() => setIsOpen(true)}
-              className="border-2 border-cyan-600 text-cyan-700 font-semibold text-lg px-6 py-3 rounded-xl transition-all duration-300"
+              className="border-2 border-white text-white font-semibold text-lg px-8 py-3 rounded-xl transition-all duration-300 hover:bg-white hover:text-cyan-900"
             >
               Book Now
             </motion.button>
           </motion.div>
 
           {/* Travel Tags */}
-          <div className="flex flex-wrap gap-3 mt-5">
+          <div className="flex flex-wrap justify-start gap-3 mt-8">
             {[
               "✈️ Flight Booking",
               "🏨 Hotel Booking",
@@ -114,7 +125,14 @@ export const MainHero = () => {
             ].map((tag, i) => (
               <motion.span
                 key={i}
-                className="px-4 py-2 text-sm bg-cyan-100/90 text-cyan-700 rounded-full cursor-pointer hover:bg-cyan-200 shadow-sm"
+                className="px-3 py-2 text-xs sm:text-sm bg-white/20 backdrop-blur-md text-white border border-white/20 rounded-full cursor-pointer hover:bg-white/40 shadow-sm"
+                animate={{ y: [0, -5, 0] }}
+                transition={{
+                  duration: 2 + (i * 0.5),
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                  delay: i * 0.2
+                }}
                 whileHover={{ scale: 1.1 }}
               >
                 {tag}

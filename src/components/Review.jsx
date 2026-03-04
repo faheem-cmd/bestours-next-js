@@ -101,7 +101,7 @@ export const PeopleReview = (props) => {
   );
 
   return (
-    <div className="mt-20 relative px-10">
+    <div className="mt-20 relative px-4 sm:px-10">
       <Carousel
         responsive={responsive}
         swipeable={true}
@@ -112,10 +112,10 @@ export const PeopleReview = (props) => {
         showDots={false}
         infinite={true}
         autoPlay={true} // enable autoplay
-        autoPlaySpeed={2000} // 2 seconds interval
+        autoPlaySpeed={3500} // slightly slower for readability
         keyBoardControl={true}
         containerClass="carousel-container"
-        itemClass="pr-8"
+        itemClass="px-2 sm:pr-8"
       >
         {dataReview.map((item, key) => (
           <div
