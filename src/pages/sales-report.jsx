@@ -161,7 +161,8 @@ export default function SalesReport() {
   const { data: userData, isLoading: isUserLoading } = useGetUserProfile({});
 
   useEffect(() => {
-    const token = typeof window !== "undefined" && localStorage.getItem("authToken");
+    const token =
+      typeof window !== "undefined" && localStorage.getItem("authToken");
     if (!token && !isUserLoading) {
       router.replace("/");
     }
@@ -205,18 +206,17 @@ function SalesReportContent({ userData }) {
 
   const selectedData = MONTH_METADATA[selected] || {};
 
-  const {
-    data: packageSummary,
-    isLoading: isLoadingSummary,
-  } = getPackageSummary({
-    variables: { year: selectedYear, month: selectedData?.num },
-  });
+  const { data: packageSummary, isLoading: isLoadingSummary } =
+    getPackageSummary({
+      variables: { year: selectedYear, month: selectedData?.num },
+    });
 
-  const {
-    data: reportData,
-    isLoading: isLoadingReport,
-  } = getMonthlyReport({
-    variables: { year: selectedYear, page: currentPage, month: selectedData?.num },
+  const { data: reportData, isLoading: isLoadingReport } = getMonthlyReport({
+    variables: {
+      year: selectedYear,
+      page: currentPage,
+      month: selectedData?.num,
+    },
   });
 
   const monthlyStatsArray = packageSummary?.monthly || [];
@@ -345,102 +345,122 @@ function SalesReportContent({ userData }) {
 
       {/* Summary Bar */}
       <div style={styles.summaryBar}>
-        {isLoadingSummary ? (
-          [1, 2, 3].map((i) => (
-            <div key={i} style={styles.summaryCard}>
-              <Skeleton width="120px" height="28px" style={{ marginBottom: 8 }} />
-              <Skeleton width="140px" height="14px" />
-            </div>
-          ))
-        ) : (
-          [
-            {
-              label: "Total Revenue (Yearly)",
-              value: `₹ ${(yearlyStats.totalTacOfTheYear || 0).toLocaleString()}`,
-              color: "#6C5CE7",
-            },
-            {
-              label: "Total Customers (Yearly)",
-              value: yearlyStats.totalCustomersOftheYear || 0,
-              color: "#00B894",
-            },
-            {
-              label: "Total Trips (Yearly)",
-              value: yearlyStats.totalTripsSumOfTheYear || 0,
-              color: "#0984E3",
-            },
-          ].map((s, i) => (
-            <div key={i} style={styles.summaryCard}>
-              <span style={{ ...styles.summaryValue, color: s.color }}>
-                {s.value}
-              </span>
-              <span style={styles.summaryLabel}>{s.label}</span>
-            </div>
-          ))
-        )}
+        {isLoadingSummary
+          ? [1, 2, 3].map((i) => (
+              <div key={i} style={styles.summaryCard}>
+                <Skeleton
+                  width="120px"
+                  height="28px"
+                  style={{ marginBottom: 8 }}
+                />
+                <Skeleton width="140px" height="14px" />
+              </div>
+            ))
+          : [
+              {
+                label: "Total Revenue (Yearly)",
+                value: `₹ ${(
+                  yearlyStats.totalTacOfTheYear || 0
+                ).toLocaleString()}`,
+                color: "#6C5CE7",
+              },
+              {
+                label: "Total Customers (Yearly)",
+                value: yearlyStats.totalCustomersOftheYear || 0,
+                color: "#00B894",
+              },
+              {
+                label: "Total Trips (Yearly)",
+                value: yearlyStats.totalTripsSumOfTheYear || 0,
+                color: "#0984E3",
+              },
+            ].map((s, i) => (
+              <div key={i} style={styles.summaryCard}>
+                <span style={{ ...styles.summaryValue, color: s.color }}>
+                  {s.value}
+                </span>
+                <span style={styles.summaryLabel}>{s.label}</span>
+              </div>
+            ))}
       </div>
 
       {/* Months Grid */}
       <div style={styles.gridArea}>
-        {isLoadingSummary ? (
-          Array.from({ length: 12 }).map((_, i) => (
-            <div key={i} style={styles.monthCard}>
-              <Skeleton width="20px" height="14px" style={{ marginBottom: 4 }} />
-              <Skeleton width="30px" height="12px" style={{ marginBottom: 12 }} />
-              <div style={styles.barWrap}>
-                <Skeleton width="12px" height="40px" />
-              </div>
-              <Skeleton width="40px" height="14px" style={{ marginTop: 8 }} theme="light" />
-            </div>
-          ))
-        ) : (
-          mergedMonthsData.map((m, i) => {
-            const isActive = selected === i;
-            const barHeight =
-              m.revenue > 0 ? Math.max((m.revenue / maxRevenue) * 56, 8) : 4;
-            const hasData = m.revenue > 0;
-            return (
-              <button
-                key={i}
-                style={{
-                  ...styles.monthCard,
-                  ...(hasData ? styles.monthCardHasData : {}),
-                  ...(isActive ? styles.monthCardActive : {}),
-                }}
-                onClick={() => handleMonthSelect(m, i)}
-              >
-                <div style={styles.monthNum}>{m.num}</div>
-                <div style={styles.monthName}>{m.short}</div>
+        {isLoadingSummary
+          ? Array.from({ length: 12 }).map((_, i) => (
+              <div key={i} style={styles.monthCard}>
+                <Skeleton
+                  width="20px"
+                  height="14px"
+                  style={{ marginBottom: 4 }}
+                />
+                <Skeleton
+                  width="30px"
+                  height="12px"
+                  style={{ marginBottom: 12 }}
+                />
                 <div style={styles.barWrap}>
-                  <div
-                    style={{
-                      ...styles.bar,
-                      height: barHeight,
-                      background: isActive
-                        ? "linear-gradient(180deg,#6C5CE7,#a29bfe)"
-                        : hasData
+                  <Skeleton width="12px" height="40px" />
+                </div>
+                <Skeleton
+                  width="40px"
+                  height="14px"
+                  style={{ marginTop: 8 }}
+                  theme="light"
+                />
+              </div>
+            ))
+          : mergedMonthsData.map((m, i) => {
+              const isActive = selected === i;
+              const barHeight =
+                m.revenue > 0 ? Math.max((m.revenue / maxRevenue) * 56, 8) : 4;
+              const hasData = m.revenue > 0;
+              return (
+                <button
+                  key={i}
+                  style={{
+                    ...styles.monthCard,
+                    ...(hasData ? styles.monthCardHasData : {}),
+                    ...(isActive ? styles.monthCardActive : {}),
+                  }}
+                  onClick={() => handleMonthSelect(m, i)}
+                >
+                  <div style={styles.monthNum}>{m.num}</div>
+                  <div style={styles.monthName}>{m.short}</div>
+                  <div style={styles.barWrap}>
+                    <div
+                      style={{
+                        ...styles.bar,
+                        height: barHeight,
+                        background: isActive
+                          ? "linear-gradient(180deg,#6C5CE7,#a29bfe)"
+                          : hasData
                           ? "linear-gradient(180deg,#0984E3,#74b9ff)"
                           : "#e9ecef",
+                      }}
+                    />
+                  </div>
+                  <div
+                    style={{
+                      ...styles.monthRev,
+                      color: hasData
+                        ? isActive
+                          ? "#6C5CE7"
+                          : "#0984E3"
+                        : "#bbb",
                     }}
-                  />
-                </div>
-                <div
-                  style={{
-                    ...styles.monthRev,
-                    color: hasData ? (isActive ? "#6C5CE7" : "#0984E3") : "#bbb",
-                  }}
-                >
-                  {hasData
-                    ? `₹${m.revenue >= 1000
-                      ? (m.revenue / 1000).toFixed(1) + "k"
-                      : m.revenue
-                    }`
-                    : "—"}
-                </div>
-              </button>
-            );
-          })
-        )}
+                  >
+                    {hasData
+                      ? `₹${
+                          m.revenue >= 1000
+                            ? (m.revenue / 1000).toFixed(1) + "k"
+                            : m.revenue
+                        }`
+                      : "—"}
+                  </div>
+                </button>
+              );
+            })}
       </div>
 
       {/* Detail Panel */}
@@ -462,63 +482,82 @@ function SalesReportContent({ userData }) {
 
           {/* Stat chips */}
           <div style={styles.statRow}>
-            {isLoadingSummary ? (
-              [1, 2, 3].map((i) => (
-                <div key={i} style={{ ...styles.statChip, background: "#f8f9fa", width: "200px" }}>
-                  <Skeleton width="24px" height="24px" style={{ borderRadius: "50%", marginRight: 12 }} />
-                  <div>
-                    <Skeleton width="80px" height="10px" style={{ marginBottom: 6 }} />
-                    <Skeleton width="100px" height="20px" />
+            {isLoadingSummary
+              ? [1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    style={{
+                      ...styles.statChip,
+                      background: "#f8f9fa",
+                      width: "200px",
+                    }}
+                  >
+                    <Skeleton
+                      width="24px"
+                      height="24px"
+                      style={{ borderRadius: "50%", marginRight: 12 }}
+                    />
+                    <div>
+                      <Skeleton
+                        width="80px"
+                        height="10px"
+                        style={{ marginBottom: 6 }}
+                      />
+                      <Skeleton width="100px" height="20px" />
+                    </div>
                   </div>
-                </div>
-              ))
-            ) : (
-              [
-                {
-                  icon: <CiBadgeDollar />,
-                  label: "Monthly Revenue (TAC)",
-                  value: `₹ ${(selectedMonthStats.totalTac || 0).toLocaleString()}`,
-                  bg: "#f0edff",
-                  col: "#6C5CE7",
-                },
-                {
-                  icon: <FaUsers />,
-                  label: "Monthly Customers",
-                  value: selectedMonthStats.totalCustomers || 0,
-                  bg: "#e0f7f0",
-                  col: "#00B894",
-                },
-                {
-                  icon: <FaPlane />,
-                  label: "Monthly Trips",
-                  value: selectedMonthStats.totalTrips || 0,
-                  bg: "#e3f2fd",
-                  col: "#0984E3",
-                },
-              ].map((s, i) => (
-                <div key={i} style={{ ...styles.statChip, background: s.bg }}>
-                  <span style={{ color: s.col, marginRight: 8, fontSize: 16 }}>
-                    {s.icon}
-                  </span>
-                  <div>
-                    <div
-                      style={{
-                        fontSize: 11,
-                        color: "#888",
-                        fontWeight: 600,
-                        textTransform: "uppercase",
-                        letterSpacing: 1,
-                      }}
+                ))
+              : [
+                  {
+                    icon: <CiBadgeDollar />,
+                    label: "Monthly Revenue (TAC)",
+                    value: `₹ ${(
+                      selectedMonthStats.totalTac || 0
+                    ).toLocaleString()}`,
+                    bg: "#f0edff",
+                    col: "#6C5CE7",
+                  },
+                  {
+                    icon: <FaUsers />,
+                    label: "Monthly Customers",
+                    value: selectedMonthStats.totalCustomers || 0,
+                    bg: "#e0f7f0",
+                    col: "#00B894",
+                  },
+                  {
+                    icon: <FaPlane />,
+                    label: "Monthly Trips",
+                    value: selectedMonthStats.totalTrips || 0,
+                    bg: "#e3f2fd",
+                    col: "#0984E3",
+                  },
+                ].map((s, i) => (
+                  <div key={i} style={{ ...styles.statChip, background: s.bg }}>
+                    <span
+                      style={{ color: s.col, marginRight: 8, fontSize: 16 }}
                     >
-                      {s.label}
-                    </div>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: s.col }}>
-                      {s.value}
+                      {s.icon}
+                    </span>
+                    <div>
+                      <div
+                        style={{
+                          fontSize: 11,
+                          color: "#888",
+                          fontWeight: 600,
+                          textTransform: "uppercase",
+                          letterSpacing: 1,
+                        }}
+                      >
+                        {s.label}
+                      </div>
+                      <div
+                        style={{ fontSize: 18, fontWeight: 700, color: s.col }}
+                      >
+                        {s.value}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))
-            )}
+                ))}
           </div>
 
           {/* Bookings Table */}
@@ -564,7 +603,9 @@ function SalesReportContent({ userData }) {
                             {rowNum}
                           </td>
                           <td style={styles.td}>
-                            {new Date(b.travelStartDate).toLocaleDateString("en-GB")}
+                            {new Date(b.travelStartDate).toLocaleDateString(
+                              "en-GB"
+                            )}
                           </td>
                           <td style={styles.td}>
                             <span style={styles.cardBadge}>{b.guestId}</span>
@@ -599,7 +640,7 @@ function SalesReportContent({ userData }) {
                                 color: "#6C5CE7",
                               }}
                             >
-                              {b.salesPerson}
+                              {b.salesPerson?.toUpperCase()}
                             </span>
                           </td>
                         </tr>

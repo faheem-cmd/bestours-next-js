@@ -2,7 +2,11 @@
 import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { getEmployeeSummaryReport, getEmployeeMonthlyDetails, useGetUserProfile } from "../api";
+import {
+  getEmployeeSummaryReport,
+  getEmployeeMonthlyDetails,
+  useGetUserProfile,
+} from "../api";
 import {
   FaArrowLeft,
   FaUsers,
@@ -412,25 +416,29 @@ function EmployeeDetail({ emp, onBack }) {
   const [selectedMonthIdx, setSelectedMonthIdx] = useState(0); // "All" by default
   const [page, setPage] = useState(1);
 
-  const years = Array.from({ length: currentYear - 2024 + 1 }, (_, i) => currentYear - i);
+  const years = Array.from(
+    { length: currentYear - 2024 + 1 },
+    (_, i) => currentYear - i
+  );
   const selectedMonth = MONTHS_LIST[selectedMonthIdx];
 
   const isAll = selectedMonth.num === "";
 
-  const { data: detailData, isLoading: isLoadingDetail } = getEmployeeMonthlyDetails({
-    variables: {
-      salesPerson: emp.salesPerson,
-      ...(isAll ? {} : { year: selectedYear, month: selectedMonth.num }),
-      page,
-      limit: 10
-    },
-  });
+  const { data: detailData, isLoading: isLoadingDetail } =
+    getEmployeeMonthlyDetails({
+      variables: {
+        salesPerson: emp.salesPerson,
+        ...(isAll ? {} : { year: selectedYear, month: selectedMonth.num }),
+        page,
+        limit: 10,
+      },
+    });
 
   const summary = detailData?.summary || {};
   const stats = {
     trips: isAll ? summary.totalTrips : summary.monthlyTrips,
     sales: isAll ? summary.totalPackageAmount : summary.monthlyPackageAmount,
-    tac: isAll ? summary.totalTAC : summary.monthlyTAC
+    tac: isAll ? summary.totalTAC : summary.monthlyTAC,
   };
 
   const paginatedBookings = detailData?.data || [];
@@ -454,17 +462,39 @@ function EmployeeDetail({ emp, onBack }) {
         </div>
 
         <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-          <div style={{ display: "flex", alignItems: "center", background: "#f0edff", padding: "6px 12px", borderRadius: 10, border: "1.5px solid #d8d3f7" }}>
-            <FaCalendarAlt style={{ color: "#6C5CE7", marginRight: 8, fontSize: 13 }} />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              background: "#f0edff",
+              padding: "6px 12px",
+              borderRadius: 10,
+              border: "1.5px solid #d8d3f7",
+            }}
+          >
+            <FaCalendarAlt
+              style={{ color: "#6C5CE7", marginRight: 8, fontSize: 13 }}
+            />
             <select
               value={selectedYear}
               onChange={(e) => {
                 setSelectedYear(Number(e.target.value));
                 setPage(1);
               }}
-              style={{ background: "transparent", border: "none", outline: "none", fontWeight: 700, color: "#6C5CE7", cursor: "pointer" }}
+              style={{
+                background: "transparent",
+                border: "none",
+                outline: "none",
+                fontWeight: 700,
+                color: "#6C5CE7",
+                cursor: "pointer",
+              }}
             >
-              {years.map(y => <option key={y} value={y}>{y}</option>)}
+              {years.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -474,10 +504,14 @@ function EmployeeDetail({ emp, onBack }) {
       <div style={s.profileCard}>
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
           <div style={{ ...s.avatar, background: "#6C5CE7", fontSize: 28 }}>
-            {emp.salesPerson?.split(" ").map(n => n[0]).join("").toUpperCase() || "??"}
+            {emp.salesPerson
+              ?.split(" ")
+              .map((n) => n[0])
+              .join("")
+              .toUpperCase() || "??"}
           </div>
           <div>
-            <h2 style={s.profileName}>{emp.salesPerson}</h2>
+            <h2 style={s.profileName}>{emp.salesPerson?.toUpperCase()}</h2>
             <p style={s.profileRole}>Sales Representative</p>
           </div>
         </div>
@@ -487,33 +521,50 @@ function EmployeeDetail({ emp, onBack }) {
             {
               icon: <CiBadgeDollar />,
               label: isAll ? "Total Package Amount" : "Monthly Package Amount",
-              value: isLoadingDetail ? "..." : `₹ ${(stats.sales || 0).toLocaleString()}`,
+              value: isLoadingDetail
+                ? "..."
+                : `₹ ${(stats.sales || 0).toLocaleString()}`,
               bg: "#f0edff",
               col: "#6C5CE7",
             },
             {
               icon: <CiBadgeDollar />,
               label: isAll ? "Total TAC" : "Monthly TAC",
-              value: isLoadingDetail ? "..." : `₹ ${(stats.tac || 0).toLocaleString()}`,
+              value: isLoadingDetail
+                ? "..."
+                : `₹ ${(stats.tac || 0).toLocaleString()}`,
               bg: "#e0f7f0",
               col: "#00B894",
             },
             {
               icon: <FaPlane />,
               label: isAll ? "Total Trips" : "Monthly Trips",
-              value: isLoadingDetail ? "..." : (stats.trips || 0),
+              value: isLoadingDetail ? "..." : stats.trips || 0,
               bg: "#e3f2fd",
               col: "#0984E3",
             },
           ].map((k, i) => (
             <div key={i} style={{ ...s.kpiChip, background: k.bg }}>
-              <span style={{ color: k.col, fontSize: 18, marginRight: 8 }}>{k.icon}</span>
+              <span style={{ color: k.col, fontSize: 18, marginRight: 8 }}>
+                {k.icon}
+              </span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: 10, color: "#999", fontWeight: 700, textTransform: "uppercase" }}>{k.label}</div>
+                <div
+                  style={{
+                    fontSize: 10,
+                    color: "#999",
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {k.label}
+                </div>
                 {isLoadingDetail ? (
                   <div className="skeleton h-6 w-24 opacity-20 mt-1"></div>
                 ) : (
-                  <div style={{ fontSize: 20, fontWeight: 800, color: k.col }}>{k.value}</div>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: k.col }}>
+                    {k.value}
+                  </div>
                 )}
               </div>
             </div>
@@ -530,7 +581,7 @@ function EmployeeDetail({ emp, onBack }) {
               style={{
                 ...s.filterBtn,
                 ...(selectedMonthIdx === i ? s.filterBtnActive : {}),
-                minWidth: "100px"
+                minWidth: "100px",
               }}
               onClick={() => {
                 setSelectedMonthIdx(i);
@@ -547,7 +598,10 @@ function EmployeeDetail({ emp, onBack }) {
       <div style={s.tableCard}>
         <div style={s.tableHeader}>
           <h3 style={s.tableTitle}>
-            Bookings breakdown for {isAll ? `${selectedYear} (All Months)` : `${selectedMonth.label} ${selectedYear}`}
+            Bookings breakdown for{" "}
+            {isAll
+              ? `${selectedYear} (All Months)`
+              : `${selectedMonth.label} ${selectedYear}`}
           </h3>
         </div>
 
@@ -555,30 +609,59 @@ function EmployeeDetail({ emp, onBack }) {
           <table style={s.table}>
             <thead>
               <tr>
-                {["#", "Date", "Guest Name", "Destination", "Amount", "TAC"].map(h => (
-                  <th key={h} style={s.th}>{h}</th>
+                {[
+                  "#",
+                  "Date",
+                  "Guest Name",
+                  "Destination",
+                  "Amount",
+                  "TAC",
+                ].map((h) => (
+                  <th key={h} style={s.th}>
+                    {h}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {isLoadingDetail ? (
                 [...Array(3)].map((_, i) => (
-                  <tr key={i}><td colSpan={6} style={{ padding: 20 }}><div className="skeleton h-8 w-full opacity-20"></div></td></tr>
+                  <tr key={i}>
+                    <td colSpan={6} style={{ padding: 20 }}>
+                      <div className="skeleton h-8 w-full opacity-20"></div>
+                    </td>
+                  </tr>
                 ))
               ) : paginatedBookings.length > 0 ? (
                 paginatedBookings.map((b, i) => (
                   <tr key={i} style={i % 2 === 0 ? s.trEven : {}}>
-                    <td style={{ ...s.td, color: "#adb5bd", width: 40 }}>{(page - 1) * 10 + i + 1}</td>
-                    <td style={s.td}>{new Date(b.travelStartDate).toLocaleDateString("en-GB")}</td>
+                    <td style={{ ...s.td, color: "#adb5bd", width: 40 }}>
+                      {(page - 1) * 10 + i + 1}
+                    </td>
+                    <td style={s.td}>
+                      {new Date(b.travelStartDate).toLocaleDateString("en-GB")}
+                    </td>
                     <td style={{ ...s.td, fontWeight: 600 }}>{b.guestName}</td>
                     <td style={s.td}>{b.destination}</td>
-                    <td style={{ ...s.td, fontWeight: 700, color: "#0984E3" }}>₹ {b.packageAmount.toLocaleString()}</td>
-                    <td style={{ ...s.td, fontWeight: 700, color: "#6C5CE7" }}>₹ {b.tac.toLocaleString()}</td>
+                    <td style={{ ...s.td, fontWeight: 700, color: "#0984E3" }}>
+                      ₹ {b.packageAmount.toLocaleString()}
+                    </td>
+                    <td style={{ ...s.td, fontWeight: 700, color: "#6C5CE7" }}>
+                      ₹ {b.tac.toLocaleString()}
+                    </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={6} style={{ ...s.td, textAlign: "center", color: "#adb5bd", padding: "40px 0" }}>
+                  <td
+                    colSpan={6}
+                    style={{
+                      ...s.td,
+                      textAlign: "center",
+                      color: "#adb5bd",
+                      padding: "40px 0",
+                    }}
+                  >
                     No bookings found for this period.
                   </td>
                 </tr>
@@ -601,7 +684,8 @@ export default function SalesByEmployee() {
   const { data: userData, isLoading: isUserLoading } = useGetUserProfile({});
 
   useEffect(() => {
-    const token = typeof window !== "undefined" && localStorage.getItem("authToken");
+    const token =
+      typeof window !== "undefined" && localStorage.getItem("authToken");
     if (!token && !isUserLoading) {
       router.replace("/");
     }
@@ -643,15 +727,15 @@ function EmployeeReportContent({ userData }) {
   const [selectedEmp, setSelectedEmp] = useState(null);
   const [search, setSearch] = useState("");
 
-  const { data: reportResponse, isLoading: isReportLoading } = getEmployeeSummaryReport({});
+  const { data: reportResponse, isLoading: isReportLoading } =
+    getEmployeeSummaryReport({});
 
   const employeesDataFromApi = useMemo(() => {
     return reportResponse?.data || [];
   }, [reportResponse]);
 
-  const filtered = employeesDataFromApi.filter(
-    (e) =>
-      e.salesPerson?.toLowerCase().includes(search.toLowerCase())
+  const filtered = employeesDataFromApi.filter((e) =>
+    e.salesPerson?.toLowerCase().includes(search.toLowerCase())
   );
 
   const selectedRank = selectedEmp
@@ -659,11 +743,17 @@ function EmployeeReportContent({ userData }) {
     : null;
 
   const totalTACSum = useMemo(() => {
-    return employeesDataFromApi.reduce((sum, e) => sum + (Number(e.totalTAC) || 0), 0);
+    return employeesDataFromApi.reduce(
+      (sum, e) => sum + (Number(e.totalTAC) || 0),
+      0
+    );
   }, [employeesDataFromApi]);
 
   const totalPackageSum = useMemo(() => {
-    return employeesDataFromApi.reduce((sum, e) => sum + (Number(e.totalSales) || 0), 0);
+    return employeesDataFromApi.reduce(
+      (sum, e) => sum + (Number(e.totalSales) || 0),
+      0
+    );
   }, [employeesDataFromApi]);
 
   if (selectedEmp) {
@@ -694,11 +784,7 @@ function EmployeeReportContent({ userData }) {
             <FaArrowLeft style={{ marginRight: 8 }} /> Back
           </button>
           <div className="flex items-center">
-            <img
-              src="/logo.png"
-              alt="Logo"
-              className="h-10 w-auto"
-            />
+            <img src="/logo.png" alt="Logo" className="h-10 w-auto" />
             <div style={{ width: 30, height: 60 }}></div>
           </div>
         </div>
@@ -708,7 +794,11 @@ function EmployeeReportContent({ userData }) {
         </div>
         <div style={s.headerSub}>
           <FaUsers style={{ marginRight: 6, opacity: 0.5 }} />
-          {isReportLoading ? "..." : (reportResponse?.totalEmployees || employeesDataFromApi.length)} Employees
+          {isReportLoading
+            ? "..."
+            : reportResponse?.totalEmployees ||
+              employeesDataFromApi.length}{" "}
+          Employees
         </div>
       </div>
 
@@ -718,12 +808,20 @@ function EmployeeReportContent({ userData }) {
           <h3 style={s.listTitle}>Employee Reports</h3>
           <div style={{ display: "flex", gap: 20 }}>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 12, color: "#868e96", fontWeight: 600 }}>TOTAL PACKAGE AMOUNT</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#6C5CE7" }}>₹ {totalPackageSum.toLocaleString()}</div>
+              <div style={{ fontSize: 12, color: "#868e96", fontWeight: 600 }}>
+                TOTAL PACKAGE AMOUNT
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "#6C5CE7" }}>
+                ₹ {totalPackageSum.toLocaleString()}
+              </div>
             </div>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontSize: 12, color: "#868e96", fontWeight: 600 }}>TOTAL TAC AMOUNT</div>
-              <div style={{ fontSize: 20, fontWeight: 800, color: "#00B894" }}>₹ {totalTACSum.toLocaleString()}</div>
+              <div style={{ fontSize: 12, color: "#868e96", fontWeight: 600 }}>
+                TOTAL TAC AMOUNT
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "#00B894" }}>
+                ₹ {totalTACSum.toLocaleString()}
+              </div>
             </div>
           </div>
         </div>
@@ -739,7 +837,13 @@ function EmployeeReportContent({ userData }) {
                   "Total TAC",
                   "Action",
                 ].map((h, idx) => (
-                  <th key={h} style={{ ...s.th, textAlign: idx === 0 ? "left" : "center" }}>
+                  <th
+                    key={h}
+                    style={{
+                      ...s.th,
+                      textAlign: idx === 0 ? "left" : "center",
+                    }}
+                  >
                     {h}
                   </th>
                 ))}
@@ -759,25 +863,62 @@ function EmployeeReportContent({ userData }) {
                   const rev = e.totalSales || 0;
                   const trips = e.totalTrips || 0;
                   const tac = e.totalTAC || 0;
-                  const initials = e.salesPerson?.split(" ").map(n => n[0]).join("").toUpperCase() || "??";
+                  const initials =
+                    e.salesPerson
+                      ?.split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .toUpperCase() || "??";
 
                   return (
-                    <tr key={e.salesPerson || i} style={i % 2 === 0 ? s.trEven : {}}>
+                    <tr
+                      key={e.salesPerson || i}
+                      style={i % 2 === 0 ? s.trEven : {}}
+                    >
                       <td style={s.td}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 12,
+                          }}
+                        >
                           <div style={{ ...s.avatarSm, background: "#6C5CE7" }}>
                             {initials}
                           </div>
-                          <div style={{ fontWeight: 700, color: "#2d3436" }}>{e.salesPerson}</div>
+                          <div style={{ fontWeight: 700, color: "#2d3436" }}>
+                            {e.salesPerson?.toUpperCase()}
+                          </div>
                         </div>
                       </td>
-                      <td style={{ ...s.td, textAlign: "center", fontWeight: 700, color: "#0984E3" }}>
+                      <td
+                        style={{
+                          ...s.td,
+                          textAlign: "center",
+                          fontWeight: 700,
+                          color: "#0984E3",
+                        }}
+                      >
                         {trips}
                       </td>
-                      <td style={{ ...s.td, textAlign: "center", fontWeight: 800, color: "#6C5CE7" }}>
+                      <td
+                        style={{
+                          ...s.td,
+                          textAlign: "center",
+                          fontWeight: 800,
+                          color: "#6C5CE7",
+                        }}
+                      >
                         ₹ {rev.toLocaleString()}
                       </td>
-                      <td style={{ ...s.td, textAlign: "center", fontWeight: 800, color: "#00B894" }}>
+                      <td
+                        style={{
+                          ...s.td,
+                          textAlign: "center",
+                          fontWeight: 800,
+                          color: "#00B894",
+                        }}
+                      >
                         ₹ {tac.toLocaleString()}
                       </td>
                       <td style={{ ...s.td, textAlign: "center" }}>
@@ -810,23 +951,53 @@ function EmployeeReportContent({ userData }) {
             {!isReportLoading && filtered.length > 0 && (
               <tfoot>
                 <tr style={{ background: "#f8f9fa", fontWeight: 800 }}>
-                  <td style={{ ...s.td, borderTop: "2px solid #e9ecef" }}>TOTAL</td>
-                  <td style={{ ...s.td, textAlign: "center", borderTop: "2px solid #e9ecef" }}>
-                    {filtered.reduce((sum, e) => sum + (Number(e.totalTrips) || 0), 0)}
+                  <td style={{ ...s.td, borderTop: "2px solid #e9ecef" }}>
+                    TOTAL
                   </td>
-                  <td style={{ ...s.td, textAlign: "center", color: "#6C5CE7", borderTop: "2px solid #e9ecef" }}>
+                  <td
+                    style={{
+                      ...s.td,
+                      textAlign: "center",
+                      borderTop: "2px solid #e9ecef",
+                    }}
+                  >
+                    {filtered.reduce(
+                      (sum, e) => sum + (Number(e.totalTrips) || 0),
+                      0
+                    )}
+                  </td>
+                  <td
+                    style={{
+                      ...s.td,
+                      textAlign: "center",
+                      color: "#6C5CE7",
+                      borderTop: "2px solid #e9ecef",
+                    }}
+                  >
                     ₹ {totalPackageSum.toLocaleString()}
                   </td>
-                  <td style={{ ...s.td, textAlign: "center", color: "#00B894", borderTop: "2px solid #e9ecef" }}>
+                  <td
+                    style={{
+                      ...s.td,
+                      textAlign: "center",
+                      color: "#00B894",
+                      borderTop: "2px solid #e9ecef",
+                    }}
+                  >
                     ₹ {totalTACSum.toLocaleString()}
                   </td>
-                  <td style={{ ...s.td, textAlign: "center", borderTop: "2px solid #e9ecef" }}></td>
+                  <td
+                    style={{
+                      ...s.td,
+                      textAlign: "center",
+                      borderTop: "2px solid #e9ecef",
+                    }}
+                  ></td>
                 </tr>
               </tfoot>
             )}
           </table>
         </div>
-
       </div>
     </motion.div>
   );

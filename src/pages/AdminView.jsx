@@ -60,18 +60,24 @@ export default function AdminView({ userData }) {
 
   const [errors, setErrors] = useState({});
 
-  const { data: usersList, refetch: refetchUsers, isLoading: isUserLoading } = getAllUsers({
+  const {
+    data: usersList,
+    refetch: refetchUsers,
+    isLoading: isUserLoading,
+  } = getAllUsers({
     variables: { page: searchQuery ? 1 : currentPage, search: searchQuery },
   });
 
-  const { data: dashboardSummary, isLoading: isDashboardLoading } = getDashboardSummary({});
+  const { data: dashboardSummary, isLoading: isDashboardLoading } =
+    getDashboardSummary({});
 
-  const { data: upcomingDetails, isLoading: isUpcomingLoading } = getUpcomingPackages({
-    variables: {
-      page: searchQueryUpcoming ? 1 : currentPageUpcoming,
-      search: searchQueryUpcoming,
-    },
-  });
+  const { data: upcomingDetails, isLoading: isUpcomingLoading } =
+    getUpcomingPackages({
+      variables: {
+        page: searchQueryUpcoming ? 1 : currentPageUpcoming,
+        search: searchQueryUpcoming,
+      },
+    });
 
   useEffect(() => {
     if (usersList) {
@@ -310,7 +316,12 @@ export default function AdminView({ userData }) {
                 {isDashboardLoading ? (
                   <div className="skeleton h-8 w-24"></div>
                 ) : (
-                  <>₹ {(dashboardSummary?.data?.totalRevenue || 0).toLocaleString()}</>
+                  <>
+                    ₹{" "}
+                    {(
+                      dashboardSummary?.data?.totalRevenue || 0
+                    ).toLocaleString()}
+                  </>
                 )}
               </h2>
             </div>
@@ -332,10 +343,11 @@ export default function AdminView({ userData }) {
               <button
                 onClick={() => setActiveTab("users")}
                 className={`px-6 py-4 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2
-        ${activeTab === "users"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                    : "bg-transparent text-gray-600 hover:bg-gray-100"
-                  }`}
+        ${
+          activeTab === "users"
+            ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+            : "bg-transparent text-gray-600 hover:bg-gray-100"
+        }`}
               >
                 <FaUsers />
                 All Users
@@ -344,10 +356,11 @@ export default function AdminView({ userData }) {
               <button
                 onClick={() => setActiveTab("createUser")}
                 className={`px-6 py-4 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2
-        ${activeTab === "createUser"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                    : "bg-transparent text-gray-600 hover:bg-gray-100"
-                  }`}
+        ${
+          activeTab === "createUser"
+            ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+            : "bg-transparent text-gray-600 hover:bg-gray-100"
+        }`}
               >
                 {selectedUserId ? <FaUserEdit /> : <FaPlus />}
                 {selectedUserId ? "Edit User" : "Create User"}
@@ -356,10 +369,11 @@ export default function AdminView({ userData }) {
               <button
                 onClick={() => setActiveTab("trips")}
                 className={`px-6 py-4 rounded-xl text-sm font-semibold transition-all duration-300 flex items-center gap-2
-        ${activeTab === "trips"
-                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
-                    : "bg-transparent text-gray-600 hover:bg-gray-100"
-                  }`}
+        ${
+          activeTab === "trips"
+            ? "bg-indigo-600 text-white shadow-md shadow-indigo-200"
+            : "bg-transparent text-gray-600 hover:bg-gray-100"
+        }`}
               >
                 Upcoming Trips
               </button>
@@ -401,43 +415,63 @@ export default function AdminView({ userData }) {
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Full Name
+                        </label>
                         <input
                           type="text"
                           placeholder="John Doe"
                           className="input-box"
                           value={form.name}
-                          onChange={(e) => setForm({ ...form, name: e.target.value })}
+                          onChange={(e) =>
+                            setForm({ ...form, name: e.target.value })
+                          }
                         />
-                        {errors.name && <p className="error mt-1">{errors.name}</p>}
+                        {errors.name && (
+                          <p className="error mt-1">{errors.name}</p>
+                        )}
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Email Address
+                        </label>
                         <input
                           type="email"
                           placeholder="john@example.com"
                           className="input-box"
                           value={form.email}
-                          onChange={(e) => setForm({ ...form, email: e.target.value })}
+                          onChange={(e) =>
+                            setForm({ ...form, email: e.target.value })
+                          }
                         />
-                        {errors.email && <p className="error mt-1">{errors.email}</p>}
+                        {errors.email && (
+                          <p className="error mt-1">{errors.email}</p>
+                        )}
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Phone Number
+                        </label>
                         <input
                           type="text"
                           placeholder="+1 234 567 8900"
                           className="input-box"
                           value={form.phone}
-                          onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                          onChange={(e) =>
+                            setForm({ ...form, phone: e.target.value })
+                          }
                         />
-                        {errors.phone && <p className="error mt-1">{errors.phone}</p>}
+                        {errors.phone && (
+                          <p className="error mt-1">{errors.phone}</p>
+                        )}
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Bestaro Card Number</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Bestaro Card Number
+                        </label>
                         <input
                           type="text"
                           placeholder="Optional"
@@ -447,23 +481,31 @@ export default function AdminView({ userData }) {
                             setForm({ ...form, cardNumber: e.target.value })
                           }
                         />
-                        {errors.card && <p className="error mt-1">{errors.card}</p>}
+                        {errors.card && (
+                          <p className="error mt-1">{errors.card}</p>
+                        )}
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        Address
+                      </label>
                       <textarea
                         className="input-box2"
                         placeholder="Enter full address"
                         value={form.address}
-                        onChange={(e) => setForm({ ...form, address: e.target.value })}
+                        onChange={(e) =>
+                          setForm({ ...form, address: e.target.value })
+                        }
                       />
                     </div>
 
                     {!selectedUserId && (
                       <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Password
+                        </label>
                         <div className="flex items-center w-full border border-gray-300 rounded-lg px-3 focus-within:ring-2 focus-within:ring-indigo-500 transition input-box">
                           <input
                             type={showPassword ? "text" : "password"}
@@ -584,77 +626,88 @@ export default function AdminView({ userData }) {
                     </thead>
 
                     <tbody>
-                      {isUserLoading ? (
-                        [...Array(5)].map((_, i) => (
-                          <tr key={`skeleton-${i}`} className="border-b">
-                            <td className="py-4"><div className="skeleton h-4 w-20"></div></td>
-                            <td className="py-4 px-2"><div className="skeleton h-4 w-32"></div></td>
-                            <td><div className="skeleton h-4 w-40"></div></td>
-                            <td><div className="skeleton h-4 w-28"></div></td>
-                            <td><div className="skeleton h-4 w-24"></div></td>
-                            <td className="flex items-center justify-center gap-3 py-4">
-                              <div className="skeleton h-8 w-20"></div>
-                              <div className="skeleton h-8 w-8"></div>
-                              <div className="skeleton h-8 w-8"></div>
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        users?.map((u) => (
-                          <motion.tr
-                            key={u._id}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="border-b hover:bg-gray-50"
-                          >
-                            <td>
-                              {new Date(u.createdAt).toLocaleDateString("en-GB")}
-                            </td>
+                      {isUserLoading
+                        ? [...Array(5)].map((_, i) => (
+                            <tr key={`skeleton-${i}`} className="border-b">
+                              <td className="py-4">
+                                <div className="skeleton h-4 w-20"></div>
+                              </td>
+                              <td className="py-4 px-2">
+                                <div className="skeleton h-4 w-32"></div>
+                              </td>
+                              <td>
+                                <div className="skeleton h-4 w-40"></div>
+                              </td>
+                              <td>
+                                <div className="skeleton h-4 w-28"></div>
+                              </td>
+                              <td>
+                                <div className="skeleton h-4 w-24"></div>
+                              </td>
+                              <td className="flex items-center justify-center gap-3 py-4">
+                                <div className="skeleton h-8 w-20"></div>
+                                <div className="skeleton h-8 w-8"></div>
+                                <div className="skeleton h-8 w-8"></div>
+                              </td>
+                            </tr>
+                          ))
+                        : users?.map((u) => (
+                            <motion.tr
+                              key={u._id}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              className="border-b hover:bg-gray-50"
+                            >
+                              <td>
+                                {new Date(u.createdAt).toLocaleDateString(
+                                  "en-GB"
+                                )}
+                              </td>
 
-                            <td className="py-3 px-2">{u.name}</td>
-                            <td>{u.email}</td>
-                            <td>{u.phone}</td>
-                            <td>{u.card_number || "nil"}</td>
-                            <td className="text-center flex items-center justify-center gap-3 py-2">
-                              {/* VIEW */}
+                              <td className="py-3 px-2">{u.name}</td>
+                              <td>{u.email}</td>
+                              <td>{u.phone}</td>
+                              <td>{u.card_number || "nil"}</td>
+                              <td className="text-center flex items-center justify-center gap-3 py-2">
+                                {/* VIEW */}
 
-                              <button
-                                onClick={() =>
-                                  u?.role === "customer" &&
-                                  router.push(`/trips?user=${u._id}`)
-                                }
-                                disabled={u?.role !== "customer"}
-                                className={`action-btn w-20 text-white py-2 rounded 
-      ${u?.role !== "customer"
-                                    ? "bg-gray-500 cursor-not-allowed opacity-60"
-                                    : "bg-green-500 hover:bg-green-600"
-                                  }`}
-                              >
-                                {u?.role !== "customer" ? "Admin" : "View"}
-                              </button>
+                                <button
+                                  onClick={() =>
+                                    u?.role === "customer" &&
+                                    router.push(`/trips?user=${u._id}`)
+                                  }
+                                  disabled={u?.role !== "customer"}
+                                  className={`action-btn w-20 text-white py-2 rounded 
+      ${
+        u?.role !== "customer"
+          ? "bg-gray-500 cursor-not-allowed opacity-60"
+          : "bg-green-500 hover:bg-green-600"
+      }`}
+                                >
+                                  {u?.role !== "customer" ? "Admin" : "View"}
+                                </button>
 
-                              {/* EDIT */}
-                              <button
-                                onClick={() => handleEdit(u._id)}
-                                className="action-btn bg-blue-500"
-                              >
-                                <FaEdit />
-                              </button>
+                                {/* EDIT */}
+                                <button
+                                  onClick={() => handleEdit(u._id)}
+                                  className="action-btn bg-blue-500"
+                                >
+                                  <FaEdit />
+                                </button>
 
-                              {/* DELETE */}
-                              <button
-                                onClick={() => {
-                                  setUserToDelete(u);
-                                  setIsDeleteModalOpen(true);
-                                }}
-                                className="action-btn bg-red-600"
-                              >
-                                <FaTrash />
-                              </button>
-                            </td>
-                          </motion.tr>
-                        ))
-                      )}
+                                {/* DELETE */}
+                                <button
+                                  onClick={() => {
+                                    setUserToDelete(u);
+                                    setIsDeleteModalOpen(true);
+                                  }}
+                                  className="action-btn bg-red-600"
+                                >
+                                  <FaTrash />
+                                </button>
+                              </td>
+                            </motion.tr>
+                          ))}
 
                       {!isUserLoading && users?.length === 0 && (
                         <tr>
@@ -687,10 +740,11 @@ export default function AdminView({ userData }) {
                           key={i}
                           onClick={() => setCurrentPage(i + 1)}
                           className={`px-4 py-2 border rounded
-      ${currentPage === i + 1
-                              ? "bg-indigo-600 text-white border-indigo-600"
-                              : ""
-                            }
+      ${
+        currentPage === i + 1
+          ? "bg-indigo-600 text-white border-indigo-600"
+          : ""
+      }
     `}
                         >
                           {i + 1}
@@ -740,43 +794,55 @@ export default function AdminView({ userData }) {
                     </thead>
 
                     <tbody>
-                      {isUpcomingLoading ? (
-                        [...Array(5)].map((_, i) => (
-                          <tr key={`skeleton-up-${i}`} className="border-b">
-                            <td className="py-4 text-center"><div className="skeleton h-4 w-8 mx-auto"></div></td>
-                            <td className="py-4 text-center"><div className="skeleton h-4 w-24 mx-auto"></div></td>
-                            <td className="py-4"><div className="skeleton h-4 w-32"></div></td>
-                            <td className="py-4"><div className="skeleton h-4 w-28"></div></td>
-                            <td className="py-4"><div className="skeleton h-4 w-32"></div></td>
-                          </tr>
-                        ))
-                      ) : (
-                        upcomingData?.map((u, index) => (
-                          <motion.tr
-                            key={u._id}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="border-b hover:bg-gray-50"
-                          >
-                            <td className="text-center">
-                              {(currentPageUpcoming - 1) * (upcomingDetails?.limit || 10) +
-                                index +
-                                1}
-                            </td>
-                            <td className="text-center">
-                              {new Date(u?.travelStartDate).toLocaleDateString(
-                                "en-GB"
-                              )}
-                            </td>
+                      {isUpcomingLoading
+                        ? [...Array(5)].map((_, i) => (
+                            <tr key={`skeleton-up-${i}`} className="border-b">
+                              <td className="py-4 text-center">
+                                <div className="skeleton h-4 w-8 mx-auto"></div>
+                              </td>
+                              <td className="py-4 text-center">
+                                <div className="skeleton h-4 w-24 mx-auto"></div>
+                              </td>
+                              <td className="py-4">
+                                <div className="skeleton h-4 w-32"></div>
+                              </td>
+                              <td className="py-4">
+                                <div className="skeleton h-4 w-28"></div>
+                              </td>
+                              <td className="py-4">
+                                <div className="skeleton h-4 w-32"></div>
+                              </td>
+                            </tr>
+                          ))
+                        : upcomingData?.map((u, index) => (
+                            <motion.tr
+                              key={u._id}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              className="border-b hover:bg-gray-50"
+                            >
+                              <td className="text-center">
+                                {(currentPageUpcoming - 1) *
+                                  (upcomingDetails?.limit || 10) +
+                                  index +
+                                  1}
+                              </td>
+                              <td className="text-center">
+                                {new Date(
+                                  u?.travelStartDate
+                                ).toLocaleDateString("en-GB")}
+                              </td>
 
-                            <td className="py-3 px-2 text-left">
-                              {u?.customerName}
-                            </td>
-                            <td className="text-left">{u?.destination}</td>
-                            <td className="text-left">{u?.salesPerson}</td>
-                            <td className="text-center flex items-center justify-center gap-3 py-2">
-                              {/* VIEW */}
-                              {/* 
+                              <td className="py-3 px-2 text-left">
+                                {u?.customerName}
+                              </td>
+                              <td className="text-left">{u?.destination}</td>
+                              <td className="text-left">
+                                {u?.salesPerson?.toUpperCase()}
+                              </td>
+                              <td className="text-center flex items-center justify-center gap-3 py-2">
+                                {/* VIEW */}
+                                {/* 
                           <button
                             onClick={() =>
                               u?.role === "customer" &&
@@ -787,10 +853,9 @@ export default function AdminView({ userData }) {
                           >
                             {"View"}
                           </button> */}
-                            </td>
-                          </motion.tr>
-                        ))
-                      )}
+                              </td>
+                            </motion.tr>
+                          ))}
 
                       {!isUpcomingLoading && upcomingData?.length === 0 && (
                         <tr>
@@ -823,10 +888,11 @@ export default function AdminView({ userData }) {
                           key={i}
                           onClick={() => setCurrentPageUpcoming(i + 1)}
                           className={`px-4 py-2 border rounded
-      ${currentPageUpcoming === i + 1
-                              ? "bg-indigo-600 text-white border-indigo-600"
-                              : ""
-                            }
+      ${
+        currentPageUpcoming === i + 1
+          ? "bg-indigo-600 text-white border-indigo-600"
+          : ""
+      }
     `}
                         >
                           {i + 1}
@@ -863,9 +929,15 @@ export default function AdminView({ userData }) {
                 <div className="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mb-2">
                   <FaTrash size={28} />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Confirm Delete</h3>
+                <h3 className="text-2xl font-bold text-gray-900">
+                  Confirm Delete
+                </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  Are you sure you want to delete <span className="font-bold text-gray-800">{userToDelete?.name}</span>?
+                  Are you sure you want to delete{" "}
+                  <span className="font-bold text-gray-800">
+                    {userToDelete?.name}
+                  </span>
+                  ?
                   <br />
                   <span className="text-red-500 font-medium mt-2 block italic text-sm">
                     This will delete entire data connected with this user.
@@ -879,7 +951,9 @@ export default function AdminView({ userData }) {
                     No, Cancel
                   </button>
                   <button
-                    onClick={() => deleteUserMutation({ userId: userToDelete?._id })}
+                    onClick={() =>
+                      deleteUserMutation({ userId: userToDelete?._id })
+                    }
                     className="flex-1 py-3 px-6 rounded-2xl bg-red-600 text-white font-semibold hover:bg-red-700 shadow-lg shadow-red-200 transition-all hover:-translate-y-1 active:translate-y-0"
                   >
                     Yes, Delete
