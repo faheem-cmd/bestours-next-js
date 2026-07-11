@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /AdminView
+Disallow: /dashboard
+Disallow: /sales-report
+Disallow: /employee-report
+Disallow: /TravelerProfile
+
+Sitemap: https://www.bestours.in/sitemap.xml

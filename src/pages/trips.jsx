@@ -80,6 +80,7 @@ export default function TripsPage() {
     typeOfGroup: "",
     transpotation: "",
     meals: "",
+    leadDate: ""
   });
 
   // Referral form
@@ -297,6 +298,7 @@ export default function TripsPage() {
       advanceAmount: newTrip?.advanceAmount,
       balanceAmount: newTrip?.amount - newTrip?.advanceAmount,
       balanceCutoffDate: newTrip?.balanceCutoffDate,
+      leadDate: newTrip?.leadDate,
       travelStartDate: newTrip?.startDate,
       travelEndDate: newTrip?.endDate,
       specialNote: newTrip?.description,
@@ -337,6 +339,7 @@ export default function TripsPage() {
       balanceAmount:
         item?.balanceAmount || item?.packageAmount - item?.advanceAmount,
       balanceCutoffDate: item?.balanceCutoffDate?.split("T")[0],
+      leadDate: item?.leadDate?.split("T")[0],
       tac: item?.tac,
       guestId: item?.guestId,
       salesPerson: item?.salesPerson?.toUpperCase() || "",
@@ -381,6 +384,7 @@ export default function TripsPage() {
       balanceAmount: newTrip?.amount - newTrip?.advanceAmount,
       tac: newTrip?.tac,
       balanceCutoffDate: newTrip?.balanceCutoffDate,
+      leadDate: newTrip?.leadDate,
       travelStartDate: newTrip?.startDate,
       travelEndDate: newTrip?.endDate,
       specialNote: newTrip?.description,
@@ -439,6 +443,7 @@ export default function TripsPage() {
       advanceAmount: "",
       balanceAmount: "",
       balanceCutoffDate: "",
+      leadDate: '',
       tac: "",
       guestId: "",
       salesPerson: "",
@@ -517,7 +522,7 @@ export default function TripsPage() {
             <h1 className="text-4xl md:text-5xl font-extrabold text-gray-800 tracking-tight">
               {offerData?.data?.user?.name
                 ? offerData.data.user.name.charAt(0).toUpperCase() +
-                  offerData.data.user.name.slice(1).toLowerCase()
+                offerData.data.user.name.slice(1).toLowerCase()
                 : ""}
             </h1>
             <p className="text-gray-600 mt-2">
@@ -596,75 +601,74 @@ export default function TripsPage() {
         {isUserLoading
           ? null
           : userData?.data?.role === "super-admin" && (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-gradient-to-r from-purple-600 to-blue-500 text-white p-8 rounded-3xl shadow-2xl mb-8"
-              >
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-3">
-                    <FaPercentage className="text-white text-2xl" />
-                    <h2 className="text-2xl font-semibold">Offer Management</h2>
-                  </div>
-                  <div className="text-sm opacity-90">
-                    Promotions & wallet tools
-                  </div>
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-gradient-to-r from-purple-600 to-blue-500 text-white p-8 rounded-3xl shadow-2xl mb-8"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <FaPercentage className="text-white text-2xl" />
+                  <h2 className="text-2xl font-semibold">Offer Management</h2>
+                </div>
+                <div className="text-sm opacity-90">
+                  Promotions & wallet tools
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="text-sm">Add Amount to Wallet (₹)</label>
+                  <input
+                    type="number"
+                    value={walletAmount}
+                    onChange={(e) => setWalletAmount(e.target.value)}
+                    placeholder="Wallet Amount"
+                    className="mt-2 p-3 w-full rounded-lg text-gray-900"
+                    min={0}
+                  />
+                </div>
+                <div>
+                  <label className="text-sm">Offer (%)</label>
+                  <input
+                    type="number"
+                    value={offerPercentage}
+                    onChange={(e) => setOfferPercentage(e.target.value)}
+                    placeholder="Discont Offer"
+                    className="mt-2 p-3 w-full rounded-lg text-gray-900"
+                    min={0}
+                  />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div>
-                    <label className="text-sm">Add Amount to Wallet (₹)</label>
-                    <input
-                      type="number"
-                      value={walletAmount}
-                      onChange={(e) => setWalletAmount(e.target.value)}
-                      placeholder="Wallet Amount"
-                      className="mt-2 p-3 w-full rounded-lg text-gray-900"
-                      min={0}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm">Offer (%)</label>
-                    <input
-                      type="number"
-                      value={offerPercentage}
-                      onChange={(e) => setOfferPercentage(e.target.value)}
-                      placeholder="Discont Offer"
-                      className="mt-2 p-3 w-full rounded-lg text-gray-900"
-                      min={0}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-sm">
-                      Total Earnings from Client
-                    </label>
-                    <div className="mt-2 p-3 rounded-lg bg-white/20 font-bold">{`₹${offerData?.data?.totalRevenue}`}</div>
-                  </div>
+                <div>
+                  <label className="text-sm">
+                    Total Earnings from Client
+                  </label>
+                  <div className="mt-2 p-3 rounded-lg bg-white/20 font-bold">{`₹${offerData?.data?.totalRevenue}`}</div>
                 </div>
+              </div>
 
-                <div className="mt-6">
-                  <button
-                    disabled={isPending}
-                    onClick={handleSaveOffer}
-                    className="px-6 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow hover:opacity-90"
-                  >
-                    Save Offer
-                  </button>
-                </div>
-              </motion.div>
-            )}
+              <div className="mt-6">
+                <button
+                  disabled={isPending}
+                  onClick={handleSaveOffer}
+                  className="px-6 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow hover:opacity-90"
+                >
+                  Save Offer
+                </button>
+              </div>
+            </motion.div>
+          )}
 
         {/* TABS */}
         <div className="mb-8">
           <div className="flex gap-2 border-b border-gray-200">
             <button
               onClick={() => setActiveTab("packages")}
-              className={`relative px-6 py-3 font-semibold transition-colors ${
-                activeTab === "packages"
-                  ? "text-indigo-600"
-                  : "text-gray-600 hover:text-gray-800"
-              }`}
+              className={`relative px-6 py-3 font-semibold transition-colors ${activeTab === "packages"
+                ? "text-indigo-600"
+                : "text-gray-600 hover:text-gray-800"
+                }`}
             >
               <FaPlane className="inline mr-2" />
               Create Packages
@@ -678,11 +682,10 @@ export default function TripsPage() {
             </button>
             <button
               onClick={() => setActiveTab("referrals")}
-              className={`relative px-6 py-3 font-semibold transition-colors ${
-                activeTab === "referrals"
-                  ? "text-indigo-600"
-                  : "text-gray-600 hover:text-gray-800"
-              }`}
+              className={`relative px-6 py-3 font-semibold transition-colors ${activeTab === "referrals"
+                ? "text-indigo-600"
+                : "text-gray-600 hover:text-gray-800"
+                }`}
             >
               <FaUserFriends className="inline mr-2" />
               Create Referrals
@@ -696,11 +699,10 @@ export default function TripsPage() {
             </button>
             <button
               onClick={() => setActiveTab("addedPackages")}
-              className={`relative px-6 py-3 font-semibold transition-colors ${
-                activeTab === "addedPackages"
-                  ? "text-indigo-600"
-                  : "text-gray-600 hover:text-gray-800"
-              }`}
+              className={`relative px-6 py-3 font-semibold transition-colors ${activeTab === "addedPackages"
+                ? "text-indigo-600"
+                : "text-gray-600 hover:text-gray-800"
+                }`}
             >
               <FaSlideshare className="inline mr-2" />
               Added Packages
@@ -714,11 +716,10 @@ export default function TripsPage() {
             </button>
             <button
               onClick={() => setActiveTab("addedReferrals")}
-              className={`relative px-6 py-3 font-semibold transition-colors ${
-                activeTab === "addedReferrals"
-                  ? "text-indigo-600"
-                  : "text-gray-600 hover:text-gray-800"
-              }`}
+              className={`relative px-6 py-3 font-semibold transition-colors ${activeTab === "addedReferrals"
+                ? "text-indigo-600"
+                : "text-gray-600 hover:text-gray-800"
+                }`}
             >
               <FaUserFriends className="inline mr-2" />
               Added Referrals
@@ -926,6 +927,9 @@ export default function TripsPage() {
                       <option value="AMAL">Amal</option>
                       <option value="SAFEER">Safeer</option>
                       <option value="SAVAF">Savaf</option>
+                      <option value="ANAGHA">Anagha</option>
+                      <option value="ANJANA">Anjana</option>
+
                     </select>
                   </div>
                   <div>
@@ -991,6 +995,18 @@ export default function TripsPage() {
                       type="date"
                       name="balanceCutoffDate"
                       value={form.balanceCutoffDate}
+                      onChange={handleChange}
+                      className="mt-2 p-3 border rounded-lg w-full"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-m text-gray-700">
+                      Lead Date
+                    </label>
+                    <input
+                      type="date"
+                      name="leadDate"
+                      value={form.leadDate}
                       onChange={handleChange}
                       className="mt-2 p-3 border rounded-lg w-full"
                     />
@@ -1211,8 +1227,8 @@ export default function TripsPage() {
                               <strong>Start Date:</strong>{" "}
                               {trip?.travelStartDate
                                 ? new Date(
-                                    trip.travelStartDate
-                                  ).toLocaleDateString("en-GB")
+                                  trip.travelStartDate
+                                ).toLocaleDateString("en-GB")
                                 : ""}
                             </p>
 
@@ -1220,8 +1236,8 @@ export default function TripsPage() {
                               <strong>End Date:</strong>{" "}
                               {trip?.travelEndDate
                                 ? new Date(
-                                    trip.travelEndDate
-                                  ).toLocaleDateString("en-GB")
+                                  trip.travelEndDate
+                                ).toLocaleDateString("en-GB")
                                 : ""}
                             </p>
 
@@ -1255,8 +1271,16 @@ export default function TripsPage() {
                               <strong>Balance Cutoff:</strong>{" "}
                               {trip?.balanceCutoffDate
                                 ? new Date(
-                                    trip.balanceCutoffDate
-                                  ).toLocaleDateString("en-GB")
+                                  trip.balanceCutoffDate
+                                ).toLocaleDateString("en-GB")
+                                : "nil"}
+                            </p>
+                            <p>
+                              <strong>Lead Date:</strong>{" "}
+                              {trip?.leadDate
+                                ? new Date(
+                                  trip.leadDate
+                                ).toLocaleDateString("en-GB")
                                 : "nil"}
                             </p>
                           </div>

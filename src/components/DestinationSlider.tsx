@@ -55,11 +55,10 @@ export default function DestinationSlider() {
           return (
             <motion.div
               key={item.id}
-              className={`relative rounded-2xl overflow-hidden shadow-lg cursor-pointer transition-all duration-500 ${
-                isActive
+              className={`relative rounded-2xl overflow-hidden shadow-lg cursor-pointer transition-all duration-500 ${isActive
                   ? "z-20 scale-100 opacity-100"
                   : "z-10 scale-90 opacity-50"
-              }`}
+                }`}
               onClick={() => setActiveIndex(index)}
               animate={{
                 scale: isActive ? 1 : 0.9,

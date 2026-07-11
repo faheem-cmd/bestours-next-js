@@ -135,7 +135,7 @@ export default function TourismPage() {
           >
             <button
               style={{
-                background: "linear-gradient(to right, #8b5cf6, #3b82f6)", // Tailwind from-purple-500 to-blue-500
+                background: "linear-gradient(135deg, #0d9dff, #0055cc)",
                 color: "white",
                 padding: "10px 20px",
                 borderRadius: "9999px", // fully rounded like px-5 py-2 in Tailwind

@@ -247,16 +247,16 @@ const ContactModal = ({ isOpen, setIsOpen }) => {
                 style={{
                   borderRadius: "9999px",
                   padding: "12px",
-                  background: "linear-gradient(to right, #8b5cf6, #3b82f6)",
+                  background: "linear-gradient(to right, #0d9dff, #0077d8)",
                   color: "#fff",
                   fontWeight: 600,
                   cursor: "pointer",
                   border: "none",
                   fontSize: "15px",
-                  boxShadow: "0 4px 12px rgba(139,92,246,0.4)",
+                  boxShadow: "0 4px 12px rgba(13,157,255,0.4)",
                 }}
               >
-                {isSubmit ? "Sending..." : " Send Inquiry"}
+                {isSubmit ? "Sending..." : "Send Inquiry"}
               </button>
             </form>
 

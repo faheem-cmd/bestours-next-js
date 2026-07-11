@@ -46,7 +46,8 @@ const TourismCard = () => {
               boxShadow: "0px 10px 20px rgba(0,0,0,0.2)",
             }}
             whileTap={{ scale: 0.95 }}
-            className="mt-4 w-fit px-6 py-3 rounded-xl text-white font-medium bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 transition-all duration-300"
+            className="mt-4 w-fit px-6 py-3 rounded-xl text-white font-medium transition-all duration-300"
+            style={{ background: "linear-gradient(to right, #0d9dff, #0077d8)" }}
           >
             Explore More
           </motion.button>

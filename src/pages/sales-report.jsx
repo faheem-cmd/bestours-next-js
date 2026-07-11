@@ -203,12 +203,13 @@ function SalesReportContent({ userData }) {
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selected, setSelected] = useState(0); // January default
   const [currentPage, setCurrentPage] = useState(1);
+  const [dateType, setDateType] = useState("lead"); // "lead" | "travel"
 
   const selectedData = MONTH_METADATA[selected] || {};
 
   const { data: packageSummary, isLoading: isLoadingSummary } =
     getPackageSummary({
-      variables: { year: selectedYear, month: selectedData?.num },
+      variables: { year: selectedYear, month: selectedData?.num, dateType },
     });
 
   const { data: reportData, isLoading: isLoadingReport } = getMonthlyReport({
@@ -216,6 +217,7 @@ function SalesReportContent({ userData }) {
       year: selectedYear,
       page: currentPage,
       month: selectedData?.num,
+      dateType,
     },
   });
 
@@ -255,6 +257,13 @@ function SalesReportContent({ userData }) {
     setSelectedYear(Number(e.target.value));
     setSelected(0);
     setCurrentPage(1);
+  };
+
+  const handleDateTypeChange = (type) => {
+    if (dateType !== type) {
+      setDateType(type);
+      setCurrentPage(1);
+    }
   };
 
   const paginatedBookings = reportData?.data || [];
@@ -347,120 +356,148 @@ function SalesReportContent({ userData }) {
       <div style={styles.summaryBar}>
         {isLoadingSummary
           ? [1, 2, 3].map((i) => (
-              <div key={i} style={styles.summaryCard}>
-                <Skeleton
-                  width="120px"
-                  height="28px"
-                  style={{ marginBottom: 8 }}
-                />
-                <Skeleton width="140px" height="14px" />
-              </div>
-            ))
+            <div key={i} style={styles.summaryCard}>
+              <Skeleton
+                width="120px"
+                height="28px"
+                style={{ marginBottom: 8 }}
+              />
+              <Skeleton width="140px" height="14px" />
+            </div>
+          ))
           : [
-              {
-                label: "Total Revenue (Yearly)",
-                value: `₹ ${(
-                  yearlyStats.totalTacOfTheYear || 0
-                ).toLocaleString()}`,
-                color: "#6C5CE7",
-              },
-              {
-                label: "Total Customers (Yearly)",
-                value: yearlyStats.totalCustomersOftheYear || 0,
-                color: "#00B894",
-              },
-              {
-                label: "Total Trips (Yearly)",
-                value: yearlyStats.totalTripsSumOfTheYear || 0,
-                color: "#0984E3",
-              },
-            ].map((s, i) => (
-              <div key={i} style={styles.summaryCard}>
-                <span style={{ ...styles.summaryValue, color: s.color }}>
-                  {s.value}
-                </span>
-                <span style={styles.summaryLabel}>{s.label}</span>
-              </div>
-            ))}
+            {
+              label: "Total Revenue (Yearly)",
+              value: `₹ ${(
+                yearlyStats.totalTacOfTheYear || 0
+              ).toLocaleString()}`,
+              color: "#6C5CE7",
+            },
+            {
+              label: "Active Package Customers (Yearly)",
+              value: yearlyStats.totalCustomersOftheYear || 0,
+              color: "#00B894",
+            },
+            {
+              label: "Total Trips (Yearly)",
+              value: yearlyStats.totalTripsSumOfTheYear || 0,
+              color: "#0984E3",
+            },
+          ].map((s, i) => (
+            <div key={i} style={styles.summaryCard}>
+              <span style={{ ...styles.summaryValue, color: s.color }}>
+                {s.value}
+              </span>
+              <span style={styles.summaryLabel}>{s.label}</span>
+            </div>
+          ))}
+      </div>
+
+      {/* Date Type Section Header */}
+      <div style={styles.sectionHeaderRow}>
+        <div style={styles.sectionHeaderLabel}>
+          <div style={styles.dateTabWrap}>
+            <button
+              style={{
+                ...styles.dateTab,
+                ...(dateType === "lead" ? styles.dateTabActive : styles.dateTabInactive),
+              }}
+              onClick={() => handleDateTypeChange("lead")}
+            >
+              <FaCalendarAlt style={{ marginRight: 8, fontSize: 13 }} />
+              Lead Statistics
+            </button>
+            <button
+              style={{
+                ...styles.dateTab,
+                ...(dateType === "travel" ? styles.dateTabActive : styles.dateTabInactive),
+              }}
+              onClick={() => handleDateTypeChange("travel")}
+            >
+              <FaPlane style={{ marginRight: 8, fontSize: 13 }} />
+              Travel Date Statistics
+            </button>
+          </div>
+        </div>
+
       </div>
 
       {/* Months Grid */}
       <div style={styles.gridArea}>
         {isLoadingSummary
           ? Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} style={styles.monthCard}>
-                <Skeleton
-                  width="20px"
-                  height="14px"
-                  style={{ marginBottom: 4 }}
-                />
-                <Skeleton
-                  width="30px"
-                  height="12px"
-                  style={{ marginBottom: 12 }}
-                />
-                <div style={styles.barWrap}>
-                  <Skeleton width="12px" height="40px" />
-                </div>
-                <Skeleton
-                  width="40px"
-                  height="14px"
-                  style={{ marginTop: 8 }}
-                  theme="light"
-                />
+            <div key={i} style={styles.monthCard}>
+              <Skeleton
+                width="20px"
+                height="14px"
+                style={{ marginBottom: 4 }}
+              />
+              <Skeleton
+                width="30px"
+                height="12px"
+                style={{ marginBottom: 12 }}
+              />
+              <div style={styles.barWrap}>
+                <Skeleton width="12px" height="40px" />
               </div>
-            ))
+              <Skeleton
+                width="40px"
+                height="14px"
+                style={{ marginTop: 8 }}
+                theme="light"
+              />
+            </div>
+          ))
           : mergedMonthsData.map((m, i) => {
-              const isActive = selected === i;
-              const barHeight =
-                m.revenue > 0 ? Math.max((m.revenue / maxRevenue) * 56, 8) : 4;
-              const hasData = m.revenue > 0;
-              return (
-                <button
-                  key={i}
-                  style={{
-                    ...styles.monthCard,
-                    ...(hasData ? styles.monthCardHasData : {}),
-                    ...(isActive ? styles.monthCardActive : {}),
-                  }}
-                  onClick={() => handleMonthSelect(m, i)}
-                >
-                  <div style={styles.monthNum}>{m.num}</div>
-                  <div style={styles.monthName}>{m.short}</div>
-                  <div style={styles.barWrap}>
-                    <div
-                      style={{
-                        ...styles.bar,
-                        height: barHeight,
-                        background: isActive
-                          ? "linear-gradient(180deg,#6C5CE7,#a29bfe)"
-                          : hasData
-                          ? "linear-gradient(180deg,#0984E3,#74b9ff)"
-                          : "#e9ecef",
-                      }}
-                    />
-                  </div>
+            const isActive = selected === i;
+            const barHeight =
+              m.revenue > 0 ? Math.max((m.revenue / maxRevenue) * 56, 8) : 4;
+            const hasData = m.revenue > 0;
+            return (
+              <button
+                key={i}
+                style={{
+                  ...styles.monthCard,
+                  ...(hasData ? styles.monthCardHasData : {}),
+                  ...(isActive ? styles.monthCardActive : {}),
+                }}
+                onClick={() => handleMonthSelect(m, i)}
+              >
+                <div style={styles.monthNum}>{m.num}</div>
+                <div style={styles.monthName}>{m.short}</div>
+                <div style={styles.barWrap}>
                   <div
                     style={{
-                      ...styles.monthRev,
-                      color: hasData
-                        ? isActive
-                          ? "#6C5CE7"
-                          : "#0984E3"
-                        : "#bbb",
+                      ...styles.bar,
+                      height: barHeight,
+                      background: isActive
+                        ? "linear-gradient(180deg,#6C5CE7,#a29bfe)"
+                        : hasData
+                          ? "linear-gradient(180deg,#0984E3,#74b9ff)"
+                          : "#e9ecef",
                     }}
-                  >
-                    {hasData
-                      ? `₹${
-                          m.revenue >= 1000
-                            ? (m.revenue / 1000).toFixed(1) + "k"
-                            : m.revenue
-                        }`
-                      : "—"}
-                  </div>
-                </button>
-              );
-            })}
+                  />
+                </div>
+                <div
+                  style={{
+                    ...styles.monthRev,
+                    color: hasData
+                      ? isActive
+                        ? "#6C5CE7"
+                        : "#0984E3"
+                      : "#bbb",
+                  }}
+                >
+                  {hasData
+                    ? `₹${m.revenue >= 1000
+                      ? (m.revenue / 1000).toFixed(1) + "k"
+                      : m.revenue
+                    }`
+                    : "—"}
+                </div>
+              </button>
+            );
+          })}
       </div>
 
       {/* Detail Panel */}
@@ -472,92 +509,92 @@ function SalesReportContent({ userData }) {
                 {selectedData.month} {selectedYear} — Report
               </h2>
               <p style={styles.detailSub}>
-                Detailed breakdown for {selectedData.month} {selectedYear}
+                Detailed breakdown for {selectedData.month} {selectedYear} &nbsp;·&nbsp;
+                <span style={{ color: dateType === "lead" ? "#6C5CE7" : "#0984E3", fontWeight: 700 }}>
+                  {dateType === "lead" ? "Lead Date" : "Travel Date"}
+                </span>
               </p>
             </div>
-            {/* <button style={styles.closeBtn} onClick={() => setSelected(null)}>
-              <FaTimes />
-            </button> */}
           </div>
 
           {/* Stat chips */}
           <div style={styles.statRow}>
             {isLoadingSummary
               ? [1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    style={{
-                      ...styles.statChip,
-                      background: "#f8f9fa",
-                      width: "200px",
-                    }}
-                  >
+                <div
+                  key={i}
+                  style={{
+                    ...styles.statChip,
+                    background: "#f8f9fa",
+                    width: "200px",
+                  }}
+                >
+                  <Skeleton
+                    width="24px"
+                    height="24px"
+                    style={{ borderRadius: "50%", marginRight: 12 }}
+                  />
+                  <div>
                     <Skeleton
-                      width="24px"
-                      height="24px"
-                      style={{ borderRadius: "50%", marginRight: 12 }}
+                      width="80px"
+                      height="10px"
+                      style={{ marginBottom: 6 }}
                     />
-                    <div>
-                      <Skeleton
-                        width="80px"
-                        height="10px"
-                        style={{ marginBottom: 6 }}
-                      />
-                      <Skeleton width="100px" height="20px" />
-                    </div>
+                    <Skeleton width="100px" height="20px" />
                   </div>
-                ))
+                </div>
+              ))
               : [
-                  {
-                    icon: <CiBadgeDollar />,
-                    label: "Monthly Revenue (TAC)",
-                    value: `₹ ${(
-                      selectedMonthStats.totalTac || 0
-                    ).toLocaleString()}`,
-                    bg: "#f0edff",
-                    col: "#6C5CE7",
-                  },
-                  {
-                    icon: <FaUsers />,
-                    label: "Monthly Customers",
-                    value: selectedMonthStats.totalCustomers || 0,
-                    bg: "#e0f7f0",
-                    col: "#00B894",
-                  },
-                  {
-                    icon: <FaPlane />,
-                    label: "Monthly Trips",
-                    value: selectedMonthStats.totalTrips || 0,
-                    bg: "#e3f2fd",
-                    col: "#0984E3",
-                  },
-                ].map((s, i) => (
-                  <div key={i} style={{ ...styles.statChip, background: s.bg }}>
-                    <span
-                      style={{ color: s.col, marginRight: 8, fontSize: 16 }}
+                {
+                  icon: <CiBadgeDollar />,
+                  label: "Monthly Revenue (TAC)",
+                  value: `₹ ${(
+                    selectedMonthStats.totalTac || 0
+                  ).toLocaleString()}`,
+                  bg: "#f0edff",
+                  col: "#6C5CE7",
+                },
+                {
+                  icon: <FaUsers />,
+                  label: "Monthly Customers",
+                  value: selectedMonthStats.totalCustomers || 0,
+                  bg: "#e0f7f0",
+                  col: "#00B894",
+                },
+                {
+                  icon: <FaPlane />,
+                  label: "Monthly Trips",
+                  value: selectedMonthStats.totalTrips || 0,
+                  bg: "#e3f2fd",
+                  col: "#0984E3",
+                },
+              ].map((s, i) => (
+                <div key={i} style={{ ...styles.statChip, background: s.bg }}>
+                  <span
+                    style={{ color: s.col, marginRight: 8, fontSize: 16 }}
+                  >
+                    {s.icon}
+                  </span>
+                  <div>
+                    <div
+                      style={{
+                        fontSize: 11,
+                        color: "#888",
+                        fontWeight: 600,
+                        textTransform: "uppercase",
+                        letterSpacing: 1,
+                      }}
                     >
-                      {s.icon}
-                    </span>
-                    <div>
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: "#888",
-                          fontWeight: 600,
-                          textTransform: "uppercase",
-                          letterSpacing: 1,
-                        }}
-                      >
-                        {s.label}
-                      </div>
-                      <div
-                        style={{ fontSize: 18, fontWeight: 700, color: s.col }}
-                      >
-                        {s.value}
-                      </div>
+                      {s.label}
+                    </div>
+                    <div
+                      style={{ fontSize: 18, fontWeight: 700, color: s.col }}
+                    >
+                      {s.value}
                     </div>
                   </div>
-                ))}
+                </div>
+              ))}
           </div>
 
           {/* Bookings Table */}
@@ -573,6 +610,7 @@ function SalesReportContent({ userData }) {
                     <tr>
                       {[
                         "#",
+                        "Lead Date",
                         "Start Date",
                         "Guest ID",
                         "Guest Name",
@@ -581,7 +619,10 @@ function SalesReportContent({ userData }) {
                         "Tac",
                         "Sales Person",
                       ].map((h) => (
-                        <th key={h} style={styles.th}>
+                        <th key={h} style={{
+                          ...styles.th,
+                          ...(h === "Lead Date" ? { color: "#6C5CE7", background: "#f5f3ff" } : {}),
+                        }}>
                           {h}
                         </th>
                       ))}
@@ -601,6 +642,13 @@ function SalesReportContent({ userData }) {
                             }}
                           >
                             {rowNum}
+                          </td>
+                          <td style={{ ...styles.td, color: "#6C5CE7", fontWeight: 600 }}>
+                            {b.leadDate
+                              ? new Date(b.leadDate).toLocaleDateString("en-GB")
+                              : b.createdAt
+                                ? new Date(b.createdAt).toLocaleDateString("en-GB")
+                                : "—"}
                           </td>
                           <td style={styles.td}>
                             {new Date(b.travelStartDate).toLocaleDateString(
@@ -961,5 +1009,49 @@ const styles = {
     fontSize: 15,
     fontWeight: 700,
     userSelect: "none",
+  },
+
+  // Date type tab toggle
+  sectionHeaderRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "4px 32px 0",
+  },
+  sectionHeaderLabel: {
+    display: "flex",
+    alignItems: "center",
+    fontSize: 15,
+    fontWeight: 700,
+    color: "#495057",
+    letterSpacing: 0.2,
+  },
+  dateTabWrap: {
+    display: "flex",
+    background: "#e8e9f0",
+    borderRadius: 14,
+    padding: 5,
+    gap: 4,
+  },
+  dateTab: {
+    display: "flex",
+    alignItems: "center",
+    padding: "10px 24px",
+    borderRadius: 10,
+    border: "none",
+    fontSize: 14,
+    fontWeight: 700,
+    cursor: "pointer",
+    transition: "all 0.2s",
+    letterSpacing: 0.2,
+  },
+  dateTabActive: {
+    background: "linear-gradient(135deg, #6C5CE7, #a29bfe)",
+    color: "#fff",
+    boxShadow: "0 4px 14px rgba(108,92,231,0.32)",
+  },
+  dateTabInactive: {
+    background: "transparent",
+    color: "#868e96",
   },
 };

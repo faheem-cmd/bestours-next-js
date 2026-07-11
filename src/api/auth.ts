@@ -338,7 +338,7 @@ export const getMonthlyReport = createQuery<any, any, AxiosError>({
   queryKey: ["monthly-report"],
   fetcher: async (params: any) => {
     try {
-      const response = await AxiosInstance.get(`api/reports/packages/monthly?year=${params?.year}&month=${params?.month}&page=${params?.page}&limit=10${params?.salesPerson ? `&salesPerson=${params.salesPerson}` : ""}`);
+      const response = await AxiosInstance.get(`api/reports/packages/monthly?year=${params?.year}&month=${params?.month}&page=${params?.page}&limit=10${params?.salesPerson ? `&salesPerson=${params.salesPerson}` : ""}&type=${params?.dateType || "lead"}`);
       return response.data;
     } catch (error) {
       throw error;
@@ -351,7 +351,7 @@ export const getPackageSummary = createQuery<any, any, AxiosError>({
   queryKey: ["package-summary"],
   fetcher: async (params: any) => {
     try {
-      const response = await AxiosInstance.get(`api/packages/summary?year=${params?.year}&month=${params?.month}${params?.salesPerson ? `&salesPerson=${params.salesPerson}` : ""}`);
+      const response = await AxiosInstance.get(`api/packages/summary?year=${params?.year}&month=${params?.month}${params?.salesPerson ? `&salesPerson=${params.salesPerson}` : ""}&type=${params?.dateType || "lead"}`);
       return response.data;
     } catch (error) {
       throw error;

@@ -52,9 +52,9 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
-          style={{ height: 48, minWidth: 180 }} // bigger height and min width
-          className="inline-flex items-center justify-center gap-2 px-6 rounded-full text-white text-base font-medium bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 shadow-md hover:shadow-lg transition-all duration-200"
-        >
+          // style={{}} // bigger height and min width
+          className="inline-flex items-center justify-center gap-2 px-6 rounded-full text-white text-base font-medium shadow-md hover:shadow-lg transition-all duration-200"
+          style={{ background: "linear-gradient(to right, #0d9dff, #0077d8)", height: 48, minWidth: 180 }}>
           Book Now
         </motion.button>
       </motion.div>

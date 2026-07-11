@@ -103,14 +103,6 @@ export default function Home() {
           <TourismCard
           // title="Tropical Paradise"
           />
-          <Destination
-            packageName={"INTERNATIONAL PACKAGES"}
-            data={INTERNATIONAL_PACKAGES}
-          />
-          <Destination
-            packageName={"DOMESTIC PACKAGES"}
-            data={DOMESTIC_PACKAGES}
-          />
           <FeaturedCollections />
 
           <div className="flex justify-center mt-10" id="target-section">
@@ -149,7 +141,8 @@ export default function Home() {
                 covered.
               </p>
               <button
-                className="rounded-full px-5 py-3 shadow-md mt-10 text-white w-2/4 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-purple-500 hover:to-blue-500 transition-all"
+                className="rounded-full px-5 py-3 shadow-md mt-10 text-white w-2/4 transition-all"
+                style={{ background: "linear-gradient(to right, #0d9dff, #0077d8)" }}
                 onClick={() => setIsOpen(true)}
               >
                 Contact Us
@@ -217,7 +210,7 @@ export default function Home() {
         <button
           onClick={() => setIsOpen(true)}
           style={{
-            background: "linear-gradient(to right, #3b82f6, #8b5cf6)",
+            background: "linear-gradient(to right, #0d9dff, #0077d8)",
             color: "#fff",
             border: "none",
             borderRadius: "50%",
