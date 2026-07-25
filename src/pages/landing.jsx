@@ -1,16 +1,85 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { NextSeo } from "next-seo";
-import { useSubmitContactForm } from "../api";
-import toast from "react-hot-toast";
-import { INTERNATIONAL_PACKAGES, DOMESTIC_PACKAGES } from "../components/constants";
+import {
+  FaHotel,
+  FaBus,
+  FaCompass,
+  FaTicketAlt,
+  FaUtensils,
+  FaUserTie,
+  FaHeadset,
+  FaWhatsapp,
+  FaPhoneAlt,
+  FaStar,
+} from "react-icons/fa";
 
-const ALL_DESTINATIONS = [
-  ...INTERNATIONAL_PACKAGES.slice(0, 6),
-  ...DOMESTIC_PACKAGES.slice(0, 6),
+const LANDING_PACKAGES = [
+  {
+    country: "Bali",
+    image_url: "https://wallpapercave.com/wp/wp12444906.jpg",
+    duration: "5d4n",
+    price: "19,900/-",
+    priceUnit: "per person",
+    flight: "Without flight",
+    inclusions: [
+      "Accommodation",
+      "Transportation",
+      "Sightseeing",
+      "Entry tickets",
+      "Meal plan",
+      "Tour manager",
+      "24/7 Assistance",
+    ],
+  },
+  {
+    country: "Thailand",
+    image_url: "https://wallpapercave.com/wp/wp10264186.jpg",
+    duration: "4d3n",
+    price: "20,800",
+    priceUnit: "Per person",
+    flight: "Without flight",
+    inclusions: [
+      "Accommodation",
+      "Transportation",
+      "Sightseeing",
+      "Entry tickets",
+      "Meal plan",
+      "Tour manager",
+      "24/7 Assistance",
+    ],
+  },
+  {
+    country: "Vietnam",
+    image_url: "https://wallpapercave.com/wp/wp7311702.jpg",
+    duration: "4d3n",
+    price: "22,800",
+    priceUnit: "Per person",
+    flight: "Without flight",
+    inclusions: [
+      "Accommodation",
+      "Transportation",
+      "Sightseeing",
+      "Entry tickets",
+      "Meal plan",
+      "Tour manager",
+      "24/7 Assistance",
+    ],
+  },
 ];
+
+const INCLUSION_ICONS = {
+  "Accommodation": <FaHotel style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+  "Transportation": <FaBus style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+  "Sightseeing": <FaCompass style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+  "Entry tickets": <FaTicketAlt style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+  "Meal plan": <FaUtensils style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+  "Tour manager": <FaUserTie style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+  "24/7 Assistance": <FaHeadset style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+  "24*7 assistance": <FaHeadset style={{ marginRight: "5px", color: "#10b981", flexShrink: 0, fontSize: "13px" }} />,
+};
 
 const FEATURES = [
   { icon: "✈️", title: "Expert Trip Planning", desc: "Customised itineraries crafted by experienced travel experts." },
@@ -24,57 +93,32 @@ const FADE_UP = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
 
-function ContactForm() {
+// Shared WhatsApp form fields helper
+function buildWhatsAppMessage({ name, destination, travelMonth, members, whatsapp }) {
+  return encodeURIComponent(
+    `Hi Bestours! 👋\n\nI'd like to enquire about a trip.\n\n` +
+    `👤 Name: ${name}\n` +
+    `📍 Destination: ${destination}\n` +
+    `📅 Travel Month: ${travelMonth}\n` +
+    `👥 Number of Members: ${members}\n` +
+    `📱 My WhatsApp: ${whatsapp}\n\nPlease send me the best package details. Thank you!`
+  );
+}
+
+const WHATSAPP_NUMBER = "919778392081";
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December"
+];
+
+function InquiryForm({ onSuccess }) {
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
+  const [destination, setDestination] = useState("");
+  const [travelMonth, setTravelMonth] = useState("");
+  const [members, setMembers] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [errors, setErrors] = useState({});
-
-  const validateForm = () => {
-    let newErrors = {};
-
-    if (!name.trim()) newErrors.name = "Name is required";
-    if (!email.trim()) {
-      newErrors.email = "Email is required";
-    } else {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(email)) newErrors.email = "Enter a valid email";
-    }
-    if (!phone.trim()) {
-      newErrors.phone = "Phone number is required";
-    }
-    if (!message.trim()) newErrors.message = "Message cannot be empty";
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const { mutate: submitForm, isPending } = useSubmitContactForm({
-    onSuccess: (data) => {
-      if (data?.success) {
-        toast.success(data?.msg);
-        setName("");
-        setEmail("");
-        setPhone("");
-        setMessage("");
-      }
-    },
-    onError: (error) => {
-      toast.error(error?.message || "Something went wrong");
-    },
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
-    submitForm({
-      name: name,
-      email: email,
-      phone: phone,
-      message: message,
-    });
-  };
 
   const inputStyle = (hasError) => ({
     width: "100%",
@@ -85,86 +129,196 @@ function ContactForm() {
     color: "#1f2937",
     fontSize: "15px",
     outline: "none",
+    fontFamily: "'Inter', sans-serif",
   });
+
+  const validate = () => {
+    const errs = {};
+    if (!name.trim()) errs.name = "Name is required";
+    if (!destination.trim()) errs.destination = "Destination is required";
+    if (!travelMonth) errs.travelMonth = "Please select travel month";
+    if (!members || Number(members) < 1) errs.members = "Number of members is required";
+    if (!whatsapp.trim()) errs.whatsapp = "WhatsApp number is required";
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    const msg = buildWhatsAppMessage({ name, destination, travelMonth, members, whatsapp });
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+    if (onSuccess) onSuccess();
+  };
 
   return (
     <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
       {/* Name */}
       <div>
-        <input
-          type="text"
-          placeholder="Your Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          style={inputStyle(errors.name)}
-        />
+        <input type="text" placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} style={inputStyle(errors.name)} />
         {errors.name && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.name}</p>}
       </div>
 
-      {/* Email */}
+      {/* Destination */}
       <div>
-        <input
-          type="email"
-          placeholder="Your Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          style={inputStyle(errors.email)}
-        />
-        {errors.email && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.email}</p>}
+        <input type="text" placeholder="Destination (e.g. Bali, Thailand)" value={destination} onChange={(e) => setDestination(e.target.value)} style={inputStyle(errors.destination)} />
+        {errors.destination && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.destination}</p>}
       </div>
 
-      {/* Phone */}
+      {/* Travel Month */}
       <div>
-        <input
-          type="tel"
-          placeholder="Your Phone Number"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          style={inputStyle(errors.phone)}
-        />
-        {errors.phone && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.phone}</p>}
+        <select value={travelMonth} onChange={(e) => setTravelMonth(e.target.value)} style={{ ...inputStyle(errors.travelMonth), appearance: "auto" }}>
+          <option value="">Select Travel Month</option>
+          {MONTHS.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+        {errors.travelMonth && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.travelMonth}</p>}
       </div>
 
-      {/* Message */}
+      {/* Number of Members */}
       <div>
-        <textarea
-          rows={3}
-          placeholder="Tell us about your travel plans"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          style={{ ...inputStyle(errors.message), resize: "none" }}
-        />
-        {errors.message && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.message}</p>}
+        <input type="number" min="1" placeholder="Number of Members" value={members} onChange={(e) => setMembers(e.target.value)} style={inputStyle(errors.members)} />
+        {errors.members && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.members}</p>}
       </div>
 
-      {/* Button */}
+      {/* WhatsApp Number */}
+      <div>
+        <input type="tel" placeholder="Your WhatsApp Number" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} style={inputStyle(errors.whatsapp)} />
+        {errors.whatsapp && <p style={{ color: "#ef4444", fontSize: "12px", marginTop: "4px" }}>{errors.whatsapp}</p>}
+      </div>
+
+      {/* Submit Button */}
       <button
         type="submit"
         style={{
           padding: "15px",
           borderRadius: "50px",
-          background: "linear-gradient(135deg, #0d9dff 0%, #0077d8 100%)",
+          background: "linear-gradient(135deg, #25D366 0%, #1DA851 100%)",
           color: "#ffffff",
           fontWeight: 700,
           fontSize: "16px",
           border: "none",
-          cursor: isPending ? "not-allowed" : "pointer",
-          boxShadow: "0 6px 20px rgba(0,119,216,0.25)",
+          cursor: "pointer",
+          boxShadow: "0 6px 20px rgba(37,211,102,0.3)",
           transition: "transform 0.2s",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: "8px",
         }}
-        disabled={isPending}
       >
-        {isPending ? "Sending..." : "Send Inquiry"}
+        <FaWhatsapp size={18} /> Send Inquiry on WhatsApp
       </button>
     </form>
+  );
+}
+
+// Book Now Modal
+function BookNowModal({ dest, onClose }) {
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        style={{
+          position: "fixed",
+          inset: 0,
+          background: "rgba(0,0,0,0.55)",
+          backdropFilter: "blur(4px)",
+          zIndex: 99999,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "20px",
+        }}
+      >
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 30 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.9, y: 30 }}
+          transition={{ type: "spring", stiffness: 300, damping: 25 }}
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            background: "#ffffff",
+            borderRadius: "24px",
+            padding: "36px 32px",
+            maxWidth: "460px",
+            width: "100%",
+            boxShadow: "0 30px 80px rgba(0,0,0,0.25)",
+            position: "relative",
+            maxHeight: "90vh",
+            overflowY: "auto",
+          }}
+        >
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            style={{
+              position: "absolute",
+              top: "16px",
+              right: "16px",
+              background: "#f1f5f9",
+              border: "none",
+              borderRadius: "50%",
+              width: "32px",
+              height: "32px",
+              cursor: "pointer",
+              fontSize: "16px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#64748b",
+            }}
+          >✕</button>
+
+          {/* Header */}
+          <div style={{ marginBottom: "24px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
+              <div style={{
+                background: "linear-gradient(135deg, #25D366, #1DA851)",
+                borderRadius: "10px",
+                padding: "8px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}>
+                <FaWhatsapp size={20} color="#fff" />
+              </div>
+              <h3 style={{ fontSize: "22px", fontWeight: 800, color: "#111827", margin: 0 }}>
+                Book Now
+              </h3>
+            </div>
+            {dest && (
+              <p style={{ fontSize: "13px", color: "#6b7280", margin: 0 }}>
+                Enquiring about <strong style={{ color: "#0077d8" }}>{dest}</strong> — we'll reply on WhatsApp!
+              </p>
+            )}
+            {!dest && (
+              <p style={{ fontSize: "13px", color: "#6b7280", margin: 0 }}>Fill in details and we'll reply on WhatsApp!</p>
+            )}
+          </div>
+
+          <InquiryForm onSuccess={onClose} prefillDestination={dest} />
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 }
 
 
 
 export default function LandingPage() {
+  const [modalDest, setModalDest] = useState(null); // null = closed, string = dest name
+
+  const openModal = (destName) => setModalDest(destName || "");
+  const closeModal = () => setModalDest(null);
+
   return (
     <>
+      {/* Book Now Modal */}
+      {modalDest !== null && <BookNowModal dest={modalDest} onClose={closeModal} />}
+
       <NextSeo
         title="Plan Your Dream Trip | Bestours"
         description="Explore international & domestic travel packages with Bestours. Expert planning, premium stays, and unforgettable experiences."
@@ -435,7 +589,7 @@ export default function LandingPage() {
         </section>
 
         {/* ── DESTINATIONS ── */}
-        <section id="destinations" style={{ padding: "80px 20px", background: "#ffffff" }}>
+        <section id="destinations" style={{ padding: "80px 20px", background: "#f8fafc" }}>
           <motion.div
             variants={FADE_UP}
             initial="hidden"
@@ -443,33 +597,38 @@ export default function LandingPage() {
             viewport={{ once: true }}
             style={{ textAlign: "center", marginBottom: "52px" }}
           >
-            <h2 style={{ fontSize: "clamp(26px, 4vw, 42px)", fontWeight: 800, color: "#111827", marginBottom: "12px" }}>
-              Popular <span style={{ color: "#0077d8" }}>Destinations</span>
+            <h2 style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 900, color: "#111827", marginBottom: "12px" }}>
+              International Packages <span style={{ color: "#0077d8" }}>starting at 19,900/-</span>
             </h2>
-            <p style={{ color: "#6b7280", fontSize: "16px" }}>Choose from our most loved international & domestic packages.</p>
+            <p style={{ color: "#6b7280", fontSize: "16px", maxWidth: "600px", margin: "0 auto" }}>
+              Explore our highly-curated international packages with premium stays and transfers included.
+            </p>
           </motion.div>
 
-          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "24px" }}>
-            {ALL_DESTINATIONS.map((dest, i) => (
+          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "32px" }}>
+            {LANDING_PACKAGES.map((dest, i) => (
               <motion.div
                 key={dest.country}
                 variants={FADE_UP}
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                transition={{ delay: (i % 4) * 0.08 }}
+                transition={{ delay: i * 0.1 }}
                 className="dest-card"
                 style={{
-                  borderRadius: "20px",
+                  borderRadius: "24px",
                   overflow: "hidden",
                   background: "#ffffff",
                   border: "1px solid #e8edf5",
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
-                  cursor: "pointer",
+                  boxShadow: "0 10px 30px rgba(0, 80, 200, 0.04)",
                   position: "relative",
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
                 }}
               >
-                <div style={{ height: "200px", overflow: "hidden" }}>
+                {/* Image and badges overlay */}
+                <div style={{ height: "160px", overflow: "hidden", position: "relative" }}>
                   <img
                     src={dest.image_url}
                     alt={dest.country}
@@ -481,37 +640,118 @@ export default function LandingPage() {
                       transition: "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
                     }}
                   />
-                </div>
-                <div style={{ padding: "20px" }}>
-                  <h3 style={{ fontSize: "19px", fontWeight: 700, color: "#111827", marginBottom: "8px" }}>{dest.country}</h3>
-                  <p style={{
-                    fontSize: "13px",
-                    color: "#6b7280",
-                    lineHeight: 1.6,
-                    display: "-webkit-box",
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
+                  {/* Floating Rating Badge */}
+                  <div style={{
+                    position: "absolute",
+                    top: "10px",
+                    left: "10px",
+                    background: "rgba(255, 255, 255, 0.92)",
+                    backdropFilter: "blur(6px)",
+                    padding: "3px 8px",
+                    borderRadius: "50px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "4px",
+                    boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    color: "#eab308"
                   }}>
-                    {dest.description}
-                  </p>
-                  <a
-                    href="#contact"
-                    className="book-now-btn"
-                    style={{
-                      display: "inline-block",
-                      marginTop: "14px",
-                      padding: "8px 22px",
-                      borderRadius: "50px",
-                      background: "linear-gradient(135deg, #0d9dff, #0055cc)",
-                      color: "#fff",
-                      fontSize: "13px",
-                      fontWeight: 600,
-                      textDecoration: "none",
-                    }}
-                  >
-                    Book Now →
-                  </a>
+                    <FaStar />
+                    <span style={{ color: "#1f2937" }}>5.0 Rating</span>
+                  </div>
+                  {/* Floating Duration Badge */}
+                  <div style={{
+                    position: "absolute",
+                    top: "10px",
+                    right: "10px",
+                    background: "linear-gradient(135deg, #0d9dff, #0055cc)",
+                    padding: "3px 10px",
+                    borderRadius: "50px",
+                    color: "#ffffff",
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    boxShadow: "0 4px 10px rgba(0, 119, 216, 0.25)",
+                  }}>
+                    {dest.duration.toUpperCase()}
+                  </div>
+                </div>
+
+                {/* Content block */}
+                <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", flexGrow: 1 }}>
+                  {/* Title & Price Header Row */}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px" }}>
+                    <div>
+                      <h3 style={{ fontSize: "20px", fontWeight: 800, color: "#111827", lineHeight: 1.2 }}>
+                        {dest.country}
+                      </h3>
+                      <span style={{
+                        fontSize: "10.5px",
+                        fontWeight: 600,
+                        color: "#ef4444",
+                        background: "#fef2f2",
+                        border: "1px solid #fee2e2",
+                        padding: "1px 7px",
+                        borderRadius: "50px",
+                        display: "inline-block",
+                        marginTop: "3px",
+                      }}>
+                        {dest.flight}
+                      </span>
+                    </div>
+
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: "22px", fontWeight: 850, color: "#0077d8", lineHeight: 1 }}>
+                        ₹{dest.price}
+                      </div>
+                      <div style={{ fontSize: "11px", color: "#6b7280", fontWeight: 500, marginTop: "2px" }}>
+                        {dest.priceUnit}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Inclusions 2-column compact grid */}
+                  <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: "12px", marginBottom: "16px", flexGrow: 1 }}>
+                    <h4 style={{ fontSize: "10.5px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px" }}>
+                      What's Included:
+                    </h4>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 8px" }}>
+                      {dest.inclusions.map((inclusion) => (
+                        <div key={inclusion} style={{ display: "flex", alignItems: "center", fontSize: "12px", color: "#374151", fontWeight: 500, minWidth: 0 }}>
+                          {INCLUSION_ICONS[inclusion] || "✅"}
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{inclusion}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Call-to-actions */}
+                  <div style={{ marginTop: "auto" }}>
+                    {/* Book Now Button with WhatsApp icon */}
+                    <button
+                      onClick={() => openModal(dest.country)}
+                      className="book-now-btn"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        width: "100%",
+                        padding: "11px 16px",
+                        borderRadius: "50px",
+                        background: "linear-gradient(135deg, #0d9dff, #0055cc)",
+                        color: "#fff",
+                        fontSize: "13px",
+                        fontWeight: 700,
+                        border: "none",
+                        cursor: "pointer",
+                        boxShadow: "0 4px 12px rgba(0, 119, 216, 0.22)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <FaWhatsapp size={15} /> Book Now →
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             ))}
@@ -601,9 +841,14 @@ export default function LandingPage() {
                 boxShadow: "0 15px 35px rgba(0, 80, 200, 0.08)",
               }}
             >
-              <h3 style={{ fontSize: "22px", fontWeight: 700, color: "#111827", marginBottom: "8px" }}>Get a Free Quote</h3>
-              <p style={{ fontSize: "14px", color: "#6b7280", marginBottom: "28px" }}>Our team replies within 24 hours.</p>
-              <ContactForm />
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                <div style={{ background: "linear-gradient(135deg, #25D366, #1DA851)", borderRadius: "10px", padding: "8px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <FaWhatsapp size={18} color="#fff" />
+                </div>
+                <h3 style={{ fontSize: "22px", fontWeight: 700, color: "#111827", margin: 0 }}>Get a Free Quote</h3>
+              </div>
+              <p style={{ fontSize: "14px", color: "#6b7280", marginBottom: "28px" }}>Fill in your details and we'll reply on WhatsApp!</p>
+              <InquiryForm />
             </motion.div>
           </div>
         </section>
@@ -615,6 +860,63 @@ export default function LandingPage() {
             © {new Date().getFullYear()} Bestours. All rights reserved. | Travel With The Best
           </p>
         </footer>
+
+        {/* Floating Contact Buttons */}
+        <div
+          style={{
+            position: "fixed",
+            bottom: "30px",
+            right: "30px",
+            zIndex: 10000,
+            display: "flex",
+            flexDirection: "column",
+            gap: "12px",
+          }}
+        >
+          {/* Call Floating Button */}
+          <a
+            href="tel:+919778392081"
+            style={{
+              background: "linear-gradient(135deg, #0d9dff, #0077d8)",
+              color: "#fff",
+              borderRadius: "50%",
+              width: "54px",
+              height: "54px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 6px 20px rgba(0, 119, 216, 0.3)",
+              cursor: "pointer",
+              transition: "transform 0.2s",
+            }}
+            className="book-now-btn"
+          >
+            <FaPhoneAlt size={20} />
+          </a>
+
+          {/* WhatsApp Floating Button */}
+          <a
+            href="https://wa.me/919778392081"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              background: "linear-gradient(135deg, #25D366, #1DA851)",
+              color: "#fff",
+              borderRadius: "50%",
+              width: "54px",
+              height: "54px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 6px 20px rgba(29, 168, 81, 0.3)",
+              cursor: "pointer",
+              transition: "transform 0.2s",
+            }}
+            className="book-now-btn"
+          >
+            <FaWhatsapp size={24} />
+          </a>
+        </div>
       </div>
     </>
   );

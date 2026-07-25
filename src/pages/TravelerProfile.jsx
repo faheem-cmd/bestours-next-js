@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   FaCreditCard,
   FaEnvelope,
@@ -39,6 +39,33 @@ export default function TravelerProfileBeautiful({ userData }) {
 
   const wallet = Number(packageData?.addAmountToWallet || 0);
   const discount = Number(packageData?.offerPercentage || 0);
+
+  // ── COUNTDOWN: find the nearest upcoming travelStartDate across all packages ──
+  const nextTripDate = (() => {
+    const dates = (packageData?.packages || [])
+      .map((p) => p?.travelStartDate ? new Date(p.travelStartDate) : null)
+      .filter((d) => d && d > new Date());
+    if (dates.length === 0) return null;
+    return dates.sort((a, b) => a - b)[0];
+  })();
+
+  const getDaysLeft = (targetDate) => {
+    if (!targetDate) return null;
+    const now = new Date();
+    const diff = targetDate - now;
+    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  };
+
+  const [daysLeft, setDaysLeft] = useState(() => getDaysLeft(nextTripDate));
+
+  useEffect(() => {
+    if (!nextTripDate) return;
+    setDaysLeft(getDaysLeft(nextTripDate));
+    const timer = setInterval(() => {
+      setDaysLeft(getDaysLeft(nextTripDate));
+    }, 60 * 1000); // refresh every minute
+    return () => clearInterval(timer);
+  }, [nextTripDate]);
 
   return (
     <div className="w-full bg-gradient-to-br from-purple-50 via-white to-blue-50 min-h-screen py-8">
@@ -92,6 +119,67 @@ export default function TravelerProfileBeautiful({ userData }) {
             </div>
           ))}
         </div>
+
+        {/* ── COUNTDOWN BANNER ── */}
+        {nextTripDate && daysLeft !== null && daysLeft > 0 && (
+          <div
+            style={{
+              marginTop: "24px",
+              background: "linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%)",
+              borderRadius: "20px",
+              padding: "24px 28px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: "16px",
+              boxShadow: "0 10px 40px rgba(79,70,229,0.35)",
+              flexWrap: "wrap",
+              position: "relative",
+              overflow: "hidden",
+            }}
+          >
+            {/* Decorative pulse rings */}
+            <div style={{
+              position: "absolute", width: 180, height: 180, borderRadius: "50%",
+              border: "2px solid rgba(255,255,255,0.08)",
+              top: "-50px", right: "-30px", pointerEvents: "none",
+            }} />
+            <div style={{
+              position: "absolute", width: 120, height: 120, borderRadius: "50%",
+              border: "2px solid rgba(255,255,255,0.06)",
+              bottom: "-40px", left: "-20px", pointerEvents: "none",
+            }} />
+
+            {/* Left: label */}
+            <div style={{ position: "relative", zIndex: 1 }}>
+              <p style={{ color: "rgba(255,255,255,0.75)", fontSize: "12px", fontWeight: 600, letterSpacing: "2px", textTransform: "uppercase", marginBottom: "4px" }}>
+                ✈️ Next Trip
+              </p>
+              <p style={{ color: "#fff", fontSize: "15px", fontWeight: 600, margin: 0 }}>
+                {nextTripDate.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
+              </p>
+            </div>
+
+            {/* Right: big countdown number */}
+            <div style={{
+              position: "relative",
+              zIndex: 1,
+              background: "rgba(255,255,255,0.15)",
+              backdropFilter: "blur(8px)",
+              borderRadius: "16px",
+              padding: "14px 24px",
+              textAlign: "center",
+              border: "1px solid rgba(255,255,255,0.2)",
+              minWidth: "140px",
+            }}>
+              <p style={{ color: "rgba(255,255,255,0.8)", fontSize: "11px", fontWeight: 600, letterSpacing: "1px", textTransform: "uppercase", margin: "0 0 4px" }}>Days To Go</p>
+              <div style={{ display: "flex", alignItems: "baseline", gap: "4px", justifyContent: "center" }}>
+                <span style={{ fontSize: "42px", fontWeight: 900, color: "#ffffff", lineHeight: 1 }}>{daysLeft}</span>
+                <span style={{ fontSize: "14px", color: "rgba(255,255,255,0.7)", fontWeight: 600 }}>days</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* MAIN GRID */}
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
