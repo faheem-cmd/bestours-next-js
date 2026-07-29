@@ -531,9 +531,10 @@ export default function LandingPage() {
               }}
             >
               {[
-                { num: "500+", label: "Happy Travelers" },
+                { num: "1000+", label: "Happy Travelers" },
+                { num: "300+", label: "Arrivals" },
+                { num: "4.9★", label: "Rated Service" },
                 { num: "40+", label: "Destinations" },
-                { num: "5★", label: "Rated Service" },
                 // { num: "10+", label: "Years Experience" },
               ].map((s) => (
                 <div key={s.label} style={{ textAlign: "center" }}>
@@ -542,6 +543,177 @@ export default function LandingPage() {
                 </div>
               ))}
             </motion.div>
+          </div>
+        </section>
+
+
+        {/* ── DESTINATIONS ── */}
+        <section id="destinations" style={{ padding: "96px 20px", background: "#f8fafc" }}>
+          <motion.div
+            variants={FADE_UP}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            style={{ textAlign: "center", marginBottom: "60px" }}
+          >
+            <h2 style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 900, color: "#111827", marginBottom: "16px" }}>
+              International Packages <span style={{ color: "#0077d8" }}>starting at 19,900/-</span>
+            </h2>
+            <p style={{ color: "#6b7280", fontSize: "16px", maxWidth: "600px", margin: "0 auto" }}>
+              Explore our highly-curated international packages with premium stays and transfers included.
+            </p>
+          </motion.div>
+
+          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "40px" }}>
+            {LANDING_PACKAGES.map((dest, i) => (
+              <motion.div
+                key={dest.country}
+                variants={FADE_UP}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="dest-card"
+                style={{
+                  borderRadius: "24px",
+                  overflow: "hidden",
+                  background: "#ffffff",
+                  border: "1px solid #e8edf5",
+                  boxShadow: "0 10px 30px rgba(0, 80, 200, 0.04)",
+                  position: "relative",
+                  display: "flex",
+                  flexDirection: "column",
+                  height: "100%",
+                }}
+              >
+                {/* Image and badges overlay */}
+                <div style={{ height: "190px", overflow: "hidden", position: "relative" }}>
+                  <img
+                    src={dest.image_url}
+                    alt={dest.country}
+                    className="dest-img"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      transition: "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
+                    }}
+                  />
+                  {/* Floating Rating Badge */}
+                  <div style={{
+                    position: "absolute",
+                    top: "12px",
+                    left: "12px",
+                    background: "rgba(255, 255, 255, 0.92)",
+                    backdropFilter: "blur(6px)",
+                    padding: "4px 10px",
+                    borderRadius: "50px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    color: "#eab308"
+                  }}>
+                    <FaStar />
+                    <span style={{ color: "#1f2937" }}>4.9 Rating</span>
+                  </div>
+                  {/* Floating Duration Badge */}
+                  <div style={{
+                    position: "absolute",
+                    top: "12px",
+                    right: "12px",
+                    background: "linear-gradient(135deg, #0d9dff, #0055cc)",
+                    padding: "4px 12px",
+                    borderRadius: "50px",
+                    color: "#ffffff",
+                    fontSize: "11px",
+                    fontWeight: 700,
+                    boxShadow: "0 4px 10px rgba(0, 119, 216, 0.25)",
+                  }}>
+                    {dest.duration.toUpperCase()}
+                  </div>
+                </div>
+
+                {/* Content block */}
+                <div style={{ padding: "24px 26px 26px", display: "flex", flexDirection: "column", flexGrow: 1 }}>
+                  {/* Title & Price Header Row */}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "18px" }}>
+                    <div>
+                      <h3 style={{ fontSize: "21px", fontWeight: 800, color: "#111827", lineHeight: 1.2 }}>
+                        {dest.country}
+                      </h3>
+                      <span style={{
+                        fontSize: "10.5px",
+                        fontWeight: 600,
+                        color: "#ef4444",
+                        background: "#fef2f2",
+                        border: "1px solid #fee2e2",
+                        padding: "2px 8px",
+                        borderRadius: "50px",
+                        display: "inline-block",
+                        marginTop: "6px",
+                      }}>
+                        {dest.flight}
+                      </span>
+                    </div>
+
+                    <div style={{ textAlign: "right" }}>
+                      <div style={{ fontSize: "23px", fontWeight: 850, color: "#0077d8", lineHeight: 1 }}>
+                        ₹{dest.price}
+                      </div>
+                      <div style={{ fontSize: "11px", color: "#6b7280", fontWeight: 500, marginTop: "4px" }}>
+                        {dest.priceUnit}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Inclusions 2-column compact grid */}
+                  <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: "18px", marginBottom: "24px", flexGrow: 1 }}>
+                    <h4 style={{ fontSize: "10.5px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "14px" }}>
+                      What's Included:
+                    </h4>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px 10px" }}>
+                      {dest.inclusions.map((inclusion) => (
+                        <div key={inclusion} style={{ display: "flex", alignItems: "center", fontSize: "12.5px", color: "#374151", fontWeight: 500, minWidth: 0 }}>
+                          {INCLUSION_ICONS[inclusion] || "✅"}
+                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{inclusion}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Call-to-actions */}
+                  <div style={{ marginTop: "auto" }}>
+                    {/* Book Now Button with WhatsApp icon */}
+                    <button
+                      onClick={() => openModal(dest.country)}
+                      className="book-now-btn"
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "8px",
+                        width: "100%",
+                        padding: "13px 16px",
+                        borderRadius: "50px",
+                        background: "linear-gradient(135deg, #0d9dff, #0055cc)",
+                        color: "#fff",
+                        fontSize: "13.5px",
+                        fontWeight: 700,
+                        border: "none",
+                        cursor: "pointer",
+                        boxShadow: "0 4px 12px rgba(0, 119, 216, 0.22)",
+                        transition: "all 0.3s ease",
+                      }}
+                    >
+                      <FaWhatsapp size={15} /> Book Now →
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </section>
 
@@ -583,176 +755,6 @@ export default function LandingPage() {
                 <div style={{ fontSize: "44px", marginBottom: "16px" }}>{f.icon}</div>
                 <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#111827", marginBottom: "10px" }}>{f.title}</h3>
                 <p style={{ fontSize: "14px", color: "#6b7280", lineHeight: 1.6 }}>{f.desc}</p>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        {/* ── DESTINATIONS ── */}
-        <section id="destinations" style={{ padding: "80px 20px", background: "#f8fafc" }}>
-          <motion.div
-            variants={FADE_UP}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            style={{ textAlign: "center", marginBottom: "52px" }}
-          >
-            <h2 style={{ fontSize: "clamp(28px, 4vw, 42px)", fontWeight: 900, color: "#111827", marginBottom: "12px" }}>
-              International Packages <span style={{ color: "#0077d8" }}>starting at 19,900/-</span>
-            </h2>
-            <p style={{ color: "#6b7280", fontSize: "16px", maxWidth: "600px", margin: "0 auto" }}>
-              Explore our highly-curated international packages with premium stays and transfers included.
-            </p>
-          </motion.div>
-
-          <div style={{ maxWidth: "1200px", margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "32px" }}>
-            {LANDING_PACKAGES.map((dest, i) => (
-              <motion.div
-                key={dest.country}
-                variants={FADE_UP}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="dest-card"
-                style={{
-                  borderRadius: "24px",
-                  overflow: "hidden",
-                  background: "#ffffff",
-                  border: "1px solid #e8edf5",
-                  boxShadow: "0 10px 30px rgba(0, 80, 200, 0.04)",
-                  position: "relative",
-                  display: "flex",
-                  flexDirection: "column",
-                  height: "100%",
-                }}
-              >
-                {/* Image and badges overlay */}
-                <div style={{ height: "160px", overflow: "hidden", position: "relative" }}>
-                  <img
-                    src={dest.image_url}
-                    alt={dest.country}
-                    className="dest-img"
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      transition: "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
-                    }}
-                  />
-                  {/* Floating Rating Badge */}
-                  <div style={{
-                    position: "absolute",
-                    top: "10px",
-                    left: "10px",
-                    background: "rgba(255, 255, 255, 0.92)",
-                    backdropFilter: "blur(6px)",
-                    padding: "3px 8px",
-                    borderRadius: "50px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "4px",
-                    boxShadow: "0 4px 10px rgba(0,0,0,0.1)",
-                    fontSize: "11px",
-                    fontWeight: 700,
-                    color: "#eab308"
-                  }}>
-                    <FaStar />
-                    <span style={{ color: "#1f2937" }}>5.0 Rating</span>
-                  </div>
-                  {/* Floating Duration Badge */}
-                  <div style={{
-                    position: "absolute",
-                    top: "10px",
-                    right: "10px",
-                    background: "linear-gradient(135deg, #0d9dff, #0055cc)",
-                    padding: "3px 10px",
-                    borderRadius: "50px",
-                    color: "#ffffff",
-                    fontSize: "11px",
-                    fontWeight: 700,
-                    boxShadow: "0 4px 10px rgba(0, 119, 216, 0.25)",
-                  }}>
-                    {dest.duration.toUpperCase()}
-                  </div>
-                </div>
-
-                {/* Content block */}
-                <div style={{ padding: "16px 18px", display: "flex", flexDirection: "column", flexGrow: 1 }}>
-                  {/* Title & Price Header Row */}
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px" }}>
-                    <div>
-                      <h3 style={{ fontSize: "20px", fontWeight: 800, color: "#111827", lineHeight: 1.2 }}>
-                        {dest.country}
-                      </h3>
-                      <span style={{
-                        fontSize: "10.5px",
-                        fontWeight: 600,
-                        color: "#ef4444",
-                        background: "#fef2f2",
-                        border: "1px solid #fee2e2",
-                        padding: "1px 7px",
-                        borderRadius: "50px",
-                        display: "inline-block",
-                        marginTop: "3px",
-                      }}>
-                        {dest.flight}
-                      </span>
-                    </div>
-
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: "22px", fontWeight: 850, color: "#0077d8", lineHeight: 1 }}>
-                        ₹{dest.price}
-                      </div>
-                      <div style={{ fontSize: "11px", color: "#6b7280", fontWeight: 500, marginTop: "2px" }}>
-                        {dest.priceUnit}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Inclusions 2-column compact grid */}
-                  <div style={{ borderTop: "1px solid #f1f5f9", paddingTop: "12px", marginBottom: "16px", flexGrow: 1 }}>
-                    <h4 style={{ fontSize: "10.5px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "8px" }}>
-                      What's Included:
-                    </h4>
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px 8px" }}>
-                      {dest.inclusions.map((inclusion) => (
-                        <div key={inclusion} style={{ display: "flex", alignItems: "center", fontSize: "12px", color: "#374151", fontWeight: 500, minWidth: 0 }}>
-                          {INCLUSION_ICONS[inclusion] || "✅"}
-                          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{inclusion}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Call-to-actions */}
-                  <div style={{ marginTop: "auto" }}>
-                    {/* Book Now Button with WhatsApp icon */}
-                    <button
-                      onClick={() => openModal(dest.country)}
-                      className="book-now-btn"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        gap: "8px",
-                        width: "100%",
-                        padding: "11px 16px",
-                        borderRadius: "50px",
-                        background: "linear-gradient(135deg, #0d9dff, #0055cc)",
-                        color: "#fff",
-                        fontSize: "13px",
-                        fontWeight: 700,
-                        border: "none",
-                        cursor: "pointer",
-                        boxShadow: "0 4px 12px rgba(0, 119, 216, 0.22)",
-                        transition: "all 0.3s ease",
-                      }}
-                    >
-                      <FaWhatsapp size={15} /> Book Now →
-                    </button>
-                  </div>
-                </div>
               </motion.div>
             ))}
           </div>
@@ -814,15 +816,7 @@ export default function LandingPage() {
                 ))}
               </div>
 
-              {/* Contact info */}
-              <div style={{ marginTop: "36px", display: "flex", flexDirection: "column", gap: "10px" }}>
-                <a href="tel:+919778392081" style={{ color: "#0077d8", textDecoration: "none", fontSize: "16px", fontWeight: 600 }}>
-                  📞 +91 97783 92081
-                </a>
-                <a href="mailto:plan@bestours.in" style={{ color: "#0077d8", textDecoration: "none", fontSize: "16px", fontWeight: 600 }}>
-                  ✉️ plan@bestours.in
-                </a>
-              </div>
+
             </motion.div>
 
             {/* Right: Form */}
